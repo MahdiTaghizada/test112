@@ -1,0 +1,158 @@
+{
+ "eda_price": {
+  "title": "Qiymətin paylanması",
+  "note": "57 619 təmizlənmiş elanın qiymət paylanması. Paylanma sağa əyilmişdir: elanların çoxu ucuz və orta seqmentdədir (median 208 000 AZN), az sayda lüks obyekt isə orta qiyməti 264 699 AZN-ə qaldırır. Ən bahalı elan 5 950 000 AZN-dir. Belə əyri paylanma kvadratik xətanı bir neçə bahalı elanın ixtiyarına verir, buna görə reqressiyada qiymətin loqarifmini proqnozlaşdırırıq."
+ },
+ "eda_log_price": {
+  "title": "Loqarifmik qiymət və premium həddi",
+  "note": "Loqarifmdən sonra paylanma simmetriyaya yaxınlaşır və model üçün daha əlverişli olur. Qırıq xətt təlim çoxluğunun medianıdır (208 000 AZN): ondan bahalı elanlar «premium», qalanları «standart» sayılır. Hədd yalnız təlim hissəsindən hesablanır, buna görə premium payı təlim / validasiya / test üçün demək olar ki, bərabərdir (49.9 / 50.0 / 49.9%)."
+ },
+ "eda_area_price": {
+  "title": "Sahə və qiymət",
+  "note": "Sahə artdıqca qiymət də artır və əlaqə loqarifmik şkalada təxminən xəttidir: sahə qiymətin ən güclü amilidir. Eyni sahədə üç kateqoriya fərqli səviyyədə yerləşir (yeni tikililər ən yuxarıda, həyət evləri isə daha geniş yayılmış və çox dəyişkəndir), ona görə model sahə ilə kateqoriyanı birlikdə istifadə etməlidir. Qərar ağacı belə qarşılıqlı təsiri ardıcıl bölgülərlə tutur."
+ },
+ "eda_location": {
+  "title": "Məkanın qiymətə təsiri",
+  "note": "Hər nöqtə bir elandır, rəng log(qiymət)-dir (sarı = baha, bənövşəyi = ucuz). Qiymət şəhər üzrə bərabər deyil: mərkəz və sahil zolağı bahadır, kənar qəsəbələr ucuzdur. Ağac enlik və uzunluq üzrə bölgülərlə bu coğrafi sərhədləri öyrənir, ona görə koordinatlar və mərkəzə məsafə ən vacib xüsusiyyətlər sırasındadır."
+ },
+ "eda_rooms": {
+  "title": "Otaq sayının paylanması",
+  "note": "Ən çox elan 3 otaqlıdır (40%). 10-dan çox otaqlı elanlar nadir və səhv ehtimalı yüksək olduğundan 10-da kəsilib (winsorizasiya). Otaq sayı bəzi elanlarda yoxdur; belə hallar təlim medianı ilə doldurulur və ayrıca «otaq sayı yoxdur» göstəricisi əlavə olunur."
+ },
+ "eda_category": {
+  "title": "Əmlak kateqoriyaları",
+  "note": "Yaşayış bazarı üç kateqoriyadan ibarətdir. Yeni tikili 63%-lə üstündür; həyət evləri (16%) azlıq təşkil edir, lakin qiyməti ən dəyişkən kateqoriyadır və xəta təhlilində ən çətin qrup kimi çıxır. Torpaq, qaraj, ofis və kommersiya obyektləri fərqli qiymət məntiqinə görə çıxarılıb."
+ },
+ "tree_depth_cls": {
+  "title": "Dərinlik təsiri (premium/standart)",
+  "note": "Qırıq xətt təlim, bütöv xətt validasiya F1-dir. Dərinlik artdıqca təlim F1 1-ə yaxınlaşır (ağac əzbərləyir), validasiya F1 isə dərinlik ~12 ətrafında platoya çatır və sonra azalır: bu, <b>həddindən artıq öyrənmənin</b> (overfitting) nişanıdır. Məhdudiyyətsiz ağacın 2656 yarpağı var və validasiya F1 0.927-dir. Gini ən yaxşı 0.930, entropiya 0.924 verir – fərq çox kiçikdir."
+ },
+ "tree_depth_reg": {
+  "title": "Dərinlik təsiri (qiymət)",
+  "note": "Təlim xətası dərinliklə monoton azalır və məhdudiyyətsiz ağacda təxminən sıfıra düşür (ağac hər elanı əzbərləyir). Validasiya xətası isə dərinlik 12-də minimuma çatır (RMSE 0.237) və sonra yenidən yüksəlir. İki əyri arasındakı boşluq ümumiləşdirmə xətasıdır; dərinliyi validasiya minimumunda saxlamaq ən yaxşı kompromisdir."
+ },
+ "tree_learning_curve": {
+  "title": "Öyrənmə əyrisi",
+  "note": "Təlim sətirləri 2 016-dən 40 337-ə qədər artdıqda validasiya F1 0.887-dən 0.928-ə yüksəlir və əyri hələ də yuxarı meyillidir. Deməli, ağac üçün <b>daha çox məlumat</b> əlavə tənzimləmədən daha faydalıdır. Təlim və validasiya arasındakı boşluq yüksək dispersiyanı göstərir – ansambllar (Random Forest) məhz bunu azaldır."
+ },
+ "tree_leaf_cls": {
+  "title": "min_samples_leaf təsiri (B)",
+  "note": "Yarpaqdakı minimum nümunə sayını artırmaq ağacı kiçildir və təlim F1-i aşağı salır. Validasiya F1 min_samples_leaf≈1 üçün ən yüksəkdir (0.930, 1066 yarpaq); çox böyük dəyərlərdə ağac artıq lazımi bölgüləri edə bilmir (az öyrənmə)."
+ },
+ "tree_leaf_reg": {
+  "title": "min_samples_leaf təsiri (A)",
+  "note": "Reqressiyada yarpaq ölçüsü qiymət proqnozunu «hamarlayır»: kiçik yarpaqlar küyü əzbərləyir, böyük yarpaqlar isə fərqləri itirir. Validasiya RMSE min_samples_leaf≈10 üçün minimumdur (0.234)."
+ },
+ "tree_pruning_cls": {
+  "title": "Budama yolu (B)",
+  "note": "Tam böyüdülmüş ağac (2 656 yarpaq) α artdıqca «ən zəif budaq» ardıcıl kəsilir (qara qırıq xətt = seçilmiş α=5.6e-05). Nöqtəli boz xətt yarpaq sayıdır. Validasiya F1 α-nın kiçik və orta qiymətlərində demək olar ki, dəyişmir, yalnız çox böyük α-da düşür. Seçilmiş budanmış ağac 706 yarpaqla qalır (tam ağac 2 656) – yəni <b>eyni dəqiqlik təxminən 3.8× kiçik ağacla</b> əldə edilir."
+ },
+ "tree_pruning_reg": {
+  "title": "Budama yolu (A)",
+  "note": "Mənfi-xəta əyrisi U-formalıdır: α çox kiçik olduqda ağac həddindən artıq böyükdür və küyü öyrənir, α çox böyük olduqda isə həddindən artıq kiçilir. Minimum α≈1.8e-05 yaxınlığındadır (RMSE 0.233); seçilmiş ağac 834 yarpaqla 31 316 yarpaqlı tam ağacdan validasiyada daha yaxşıdır. Qeyd: testdə budanmış ağac (RMSE 0.243) dərinlik/yarpaq limiti ilə seçilmiş ağacdan (0.236) üstün çıxmadı – validasiyadakı kiçik üstünlük səs-küy daxilində idi."
+ },
+ "tree_diagram_cls": {
+  "title": "Ağacın quruluşu: premium / standart",
+  "note": "Ağacın yuxarı hissəsi. Hər qutuda bölgü şərti, düyündəki elan sayı (n) və premium elanların payı göstərilir; rəng qırmızıya çevrildikcə düyün premiuma yaxınlaşır. Ağac <b>ən çox məlumat qazancı verən</b> şərti kökə qoyur: «Sahə (m²)». «hə» sol, «yox» sağ budaqdır. Yeni elan kökdən başlayıb şərtlərə cavab verə-verə yarpağa çatır və yarpağın çoxluq sinfi proqnoz olur. Bu izah olunabilirlik qərar ağacının əsas üstünlüyüdür."
+ },
+ "tree_diagram_reg": {
+  "title": "Ağacın quruluşu: qiymət",
+  "note": "Qiymət ağacının yuxarı hissəsi. Hər düyündə həmin hissəyə düşən elanların sayı və orta proqnoz (AZN) var. Ağac əvvəlcə elanları ən çox fərqləndirən şərtlə (adətən sahə və ya məkan) bölür, sonra hər alt qrupu yenidən bölür; aşağı düşdükcə qruplar daha homojen olur və proqnoz dəqiqləşir. Yarpaqdakı rəqəm həmin qrupun orta qiymətidir (log miqyasda öyrənilib, burada AZN-ə çevrilib)."
+ },
+ "svm_objective": {
+  "title": "SVM məqsəd funksiyası",
+  "note": "Xətti SVM-in primal məqsədi J(w,b) = (λ/2)‖w‖² + orta menteşə itkisi stoxastik subqradiyent enişlə minimallaşdırılır. Kiçik λ üçün epox büdcəsi 1/λ-ya mütənasib artırılır və əyrilər yığılır (yekun J 0.324–0.328 aralığında). Böyük λ-da (0,01 və 0,1) əyri tez düzləşir, lakin daha yüksək səviyyədə (J=0.454), çünki güclü requlyarizasiya ‖w‖²-ni cəzalandırır və minimumun özü daha böyükdür. Kiçik λ-da əyri daha küylüdür, çünki addım ölçüsü 1/(λt) böyük başlayır."
+ },
+ "svm_margin": {
+  "title": "SVM: marja və validasiya",
+  "note": "λ artdıqca ‖w‖ azalır və <b>marja genişlənir</b> (qırmızı, 0.46 → 1.70), lakin validasiya F1/AUC kiçik və orta λ üçün demək olar ki, sabit qalır (F1 ≈ 0.875) və yalnız ən güclü requlyarizasiyada (λ=0,1) düşür (F1 0.862). Bu, klassik meyl–dispersiya kompromisidir. Eyni dəqiqlik verən ən geniş marjalı (ən güclü requlyarizasiyalı) λ=0.001 seçilib."
+ },
+ "svm_schedules": {
+  "title": "SVM addım cədvəlləri",
+  "note": "Üç addım cədvəli müqayisə olunur. Ən aşağı yekun məqsəd funksiyasına «pegasos 1/(lambda t)» çatır (J=0.3282); Pegasos-un 1/(λt) cədvəli güclü konveks məqsəd üçün nəzəri olaraq optimaldır və praktikada da ən yaxşı nəticəni verir."
+ },
+ "roc": {
+  "title": "ROC əyriləri",
+  "note": "ROC əyrisi təsnifat həddi dəyişdikcə «premium»u tapma (TPR) ilə yanlış həyəcan siqnalı (FPR) arasındakı kompromisi göstərir. Əyri sol-yuxarı küncə nə qədər yaxındırsa və AUC nə qədər 1-ə yaxındırsa, model iki sinfi bir o qədər yaxşı ayırır. Random Forest ən yüksək əyriyə malikdir; tək ağac xətti SVM-dən daha yaxşıdır, çünki qiymət sahə və məkanın qeyri-xətti qarşılıqlı təsirindən asılıdır."
+ },
+ "confusion_tree": {
+  "title": "Qarışıqlıq matrisi – qərar ağacı",
+  "note": "Sətirlər həqiqi, sütunlar proqnozlaşdırılan sinifdir; diaqonaldakı xanalar düzgün proqnozlardır (dəqiqlik 92.3%). 332 standart elan səhvən premium, 334 premium elan isə səhvən standart sayılıb. İki xəta növü təxminən bərabərdir, yəni model nə birini, nə digərini üstün tutmur."
+ },
+ "confusion_pruned": {
+  "title": "Qarışıqlıq matrisi – budanmış ağac",
+  "note": "Budanmış ağac daha az yarpaqla tam ağac qədər yaxşı nəticə verir (dəqiqlik 92.6%; 337 yalançı premium, 303 qaçırılmış premium)."
+ },
+ "confusion_rf": {
+  "title": "Qarışıqlıq matrisi – Random Forest",
+  "note": "Random Forest ən az səhv edən modeldir (dəqiqlik 94.2%; 247 yalançı premium, 255 qaçırılmış premium). Çox ağacın orta səsi tək ağacın qeyri-sabit qərarlarını hamarlayır."
+ },
+ "confusion_svm": {
+  "title": "Qarışıqlıq matrisi – xətti SVM",
+  "note": "Xətti SVM 86.5% dəqiqlik verir: ağacdan xeyli çox səhv (1 164). Xətti sərhəd qiymətin qeyri-xətti, coğrafi sıçrayışlı strukturunu tuta bilmir."
+ },
+ "importance_cls": {
+  "title": "Xüsusiyyət əhəmiyyəti (B)",
+  "note": "Xüsusiyyətin əhəmiyyəti onun bölgülərinin ümumi natəmizlik azalmasındakı payıdır. Tək ağacda «Sahə (m²)» tək başına 59% təşkil edir; mərkəzə məsafə və koordinatlar məkan siqnalını verir. Random Forest təsiri daha çox xüsusiyyətə yayır, çünki hər düyündə yalnız təsadüfi alt çoxluq baxılır. Qeyd: natəmizlik əsaslı əhəmiyyət korrelyasiyalı xüsusiyyətlər arasında payı bölür."
+ },
+ "importance_reg": {
+  "title": "Xüsusiyyət əhəmiyyəti (A)",
+  "note": "Qiymət ağacında da «Sahə (m²)» (61%) əsas amildir, ardınca məkan xüsusiyyətləri gəlir. Eyni nəticənin həm təsnifat, həm reqressiya, həm də xətti SVM üçün alınması modelin real qiymət amillərini öyrəndiyini göstərir."
+ },
+ "importance_svm": {
+  "title": "SVM çəkiləri",
+  "note": "Müsbət çəki (mavi) premium ehtimalını artırır, mənfi (qırmızı) azaldır. Ən böyük çəki «Sahə (m²)» üçündür (+2.53). «Həyət evi» və «mərtəbə yoxdur» çəkiləri eyni olur, çünki evlərdə mərtəbə məlumatı yoxdur (kollinearlıq): onlar birlikdə oxunmalıdır."
+ },
+ "fit_time": {
+  "title": "Təlim vaxtı",
+  "note": "Log–log şkalada düz xətlər vaxtın təlim ölçüsü ilə təxminən xətti artdığını göstərir. Saf NumPy ağacımız tam təlimdə kompilyasiya olunmuş scikit-learn ağacından ≈9× yavaşdır, lakin eyni ağacı qurur. Vaxtlar bu maşından ölçülüb (tək icra), başqa kompüterdə mütləq rəqəmlər fərqli ola bilər."
+ },
+ "model_cmp_cls": {
+  "title": "Modellərin müqayisəsi (B)",
+  "note": "Bütün modellərin test F1 göstəricisi və 95% inam intervalı. Ən yaxşısı Random Forest (50 ağac) (0.942). Qərar ağacı iki SVM-dən statistik olaraq üstündür (intervallar üst-üstə düşmür); budanmış ağac tam ağacla statistik olaraq eyni səviyyədədir (intervallar üst-üstədir); sklearn ağacı bizim ağacla praktiki olaraq eynidir, bu isə implementasiyanın düzgünlüyünü təsdiqləyir."
+ },
+ "model_cmp_reg": {
+  "title": "Modellərin müqayisəsi (A)",
+  "note": "Qiymət proqnozunun test xətası. Random Forest (50 ağac) ən yaxşıdır (RMSE 0.190, R²=0.909). Xətti Ridge ağaclardan xeyli zəifdir (R²=0.755): qiymət xətti model üçün çox qeyri-xəttidir. Ağac ansamblı tək ağacın dispersiyasını azaldaraq xətanı xeyli aşağı salır."
+ },
+ "pred_vs_actual": {
+  "title": "Proqnoz və real qiymət",
+  "note": "Nöqtələr qırıq diaqonala nə qədər yaxındırsa, proqnoz bir o qədər dəqiqdir (R²=0.859). Nöqtə buludunun uc hissələrində diaqonaldan «düz» yayınma var: ağac hissə-hissə sabit funksiyadır və təlim diapazonundan kənara çıxa bilmir; ən ucuz elanlar yuxarı, ən bahalılar aşağı çəkilir (ortaya reqressiya)."
+ },
+ "pred_vs_actual_rf": {
+  "title": "Proqnoz və real – Random Forest",
+  "note": "Random Forest-də nöqtələr diaqonal ətrafında daha sıx yığılıb (R²=0.909, tək ağacda 0.859). Çox ağacın orta qiyməti «pilləli» proqnozu hamarlayır; yenə də ən bahalı elanlarda aşağı proqnoz meyli qalır."
+ },
+ "bias_decile": {
+  "title": "Qiymət desillərində yanlılıq",
+  "note": "Mavi sütun proqnozun real qiymətdən yuxarı, qırmızı sütun aşağı olduğunu göstərir. Ən ucuz desil orta hesabla +21% çox, ən bahalı desil -8% proqnozlaşdırılır. Ən bahalı 1% (87 elan) üçün orta xəta -31%-dir. Səbəb: ağac yarpaq ortalarını proqnozlaşdırır və təlimdə görmədiyi lüks səviyyələrə ekstrapolyasiya edə bilmir."
+ },
+ "error_district": {
+  "title": "Rayon ölçüsü və xəta",
+  "note": "Hər nöqtə bir rayondur. Təlimdə az elanı olan rayonlarda xəta həm yüksək, həm də dəyişkəndir: 30-dan az elanlı rayonlarda median xəta 30%, 300-dən çox elanlı rayonlarda isə 10%-dir. Bu, ağacın az nümunəli bölgələrdə zəif ümumiləşdirməsini göstərir."
+ },
+ "error_threshold": {
+  "title": "B xətası hədd ətrafında",
+  "note": "Xətalar həddin ətrafında cəmləşir: qiyməti həddin ±10%-i daxilində olan elanlar testin 12%-ni təşkil edir, lakin ağacın xətalarının 48%-ni verir. Bu xətalar modelin çatışmazlığından çox <b>etiketin təbiətindən</b> irəli gəlir: 207 000 və 209 000 AZN-lik elanları atributlara görə ayırmaq praktiki olaraq mümkün deyil. Həddən uzaq elanlarda xəta demək olar ki, sıfırdır."
+ },
+ "error_category": {
+  "title": "B xətası kateqoriyaya görə",
+  "note": "Həyət evi / bağ evi bütün modellər üçün ən çətin kateqoriyadır (ağac xətası 10.4%). Evlərin qiyməti torpağın keyfiyyəti və evin vəziyyətindən asılıdır; bunları xüsusiyyətlərimiz yalnız torpaq sahəsi vasitəsilə əks etdirir. Mənzillərdə xəta xeyli aşağıdır."
+ },
+ "rf_curve_reg": {
+  "title": "Random Forest: ağac sayı və xəta",
+  "note": "Bir ağacdan (0.266) 50 ağaca qədər xəta 0.190-ə düşür və qırıq xətlə göstərilən tək ağacdan (RMSE 0.236) aydın şəkildə yaxşıdır. Ağacların sayı artdıqca azalan gəlir müşahidə olunur: ilk 10–20 ağac əsas qazancı verir. Out-of-bag (OOB) qiymətləndirməsi (heç bir test məlumatı istifadə etmədən) RMSE 0.191 verir və test nəticəsini təsdiqləyir. Əsas fikir: ağaclar hər düyündə təsadüfi xüsusiyyət alt çoxluğuna baxdığı üçün korrelyasiya olmur və orta dispersiyanı kəskin azaldır."
+ },
+ "rf_curve_cls": {
+  "title": "Random Forest: ağac sayı və F1",
+  "note": "Təsnifatda da eyni mənzərə: F1 0.902-dən 0.942-ə yüksəlir (tək ağac 0.923), ROC-AUC isə 0.987-dir. OOB F1 0.941-dir. Tək ağac yüksək dispersiyalı öyrənəndir; ansambl onun səhvlərini bir-birini ləğv edəcək şəkildə ortalayır."
+ },
+ "geo_map": {
+  "title": "Coğrafi klasterlər",
+  "note": "Nəzarətsiz K-Means yalnız koordinatlara (enlik, uzunluq) görə elanları 5 coğrafi qrupa bölür; qara X klaster mərkəzidir. Klasterlər şəhərin real sahələrinə (mərkəz, Abşeron, cənub-qərb və s.) uyğun gəlir və hər birində qiymət səviyyəsi fərqlidir."
+ },
+ "geo_errors": {
+  "title": "Klasterlərə görə xəta",
+  "note": "Xəta bütün şəhərdə eyni deyil: ən yüksək A xətası klaster 0-dədir (23%), median qiymət isə 157 000 AZN. Belə klasterlər az nümunəli və heterogen sahələrdir; coğrafi təhlil modelin harada daha az etibarlı olduğunu göstərir."
+ }
+}

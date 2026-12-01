@@ -1,0 +1,24 @@
+# Məlumat: xam arxivi və CSV-ni commit etməyin
+data/*
+!data/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Aralıq fayllar
+results/.checkpoint.pkl
+*.log
+report/*.aux
+report/*.out
+report/*.synctex.gz
+report/*.fdb_latexmk
+report/*.fls
+
+# OS / redaktor
+.DS_Store
+.idea/
+.vscode/

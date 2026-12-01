@@ -1,0 +1,440 @@
+% =====================================================================
+%  IEEE ÜSLUBUNDA KONFRANS HESABATI ŞABLONU  (müstəqil)
+%  MLE-AI-201 Maşın Öyrənməsi -- Yekun Layihə
+%  (Azərbaycan dilinə tərcümə olunmuş versiya)
+%
+%  Bu şablon IEEE-nin iki sütunlu görünüşünü yalnız standart LaTeX
+%  paketləri ilə təqlid edir. IEEEtran.cls-dən asılı DEYİL.
+%
+%  QEYD: Azərbaycan hərfləri (ə, ı, ş, ç, ğ, ö, ü) üçün XeLaTeX-əsaslı
+%  kompilyator tövsiyə olunur (tectonic və ya xelatex).
+%  Build:   tectonic report_az.tex      (tövsiyə olunur)
+%     və ya: xelatex report_az.tex ; xelatex report_az.tex
+% =====================================================================
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+% ---- Həndəsə: IEEE-yə bənzər kənarlar / iki dar sütun ----------------
+\usepackage[a4paper,top=0.75in,bottom=1.0in,left=0.68in,right=0.68in,columnsep=0.25in]{geometry}
+
+% ---- Şrift: Unicode (ə hərfi üçün) ------------------------------------
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{Liberation Serif}
+\else
+  \ifLuaTeX
+    \usepackage{fontspec}
+    \setmainfont{Liberation Serif}
+  \else
+    \usepackage{mathptmx}
+    \usepackage[T1]{fontenc}
+    \usepackage[utf8]{inputenc}
+  \fi
+\fi
+
+% ---- Asılılığı olmayan ümumi paketlər ---------------------------------
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{titlesec}
+\usepackage{balance}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{xcolor}
+\input{tables/numbers}   % maşından asılı rəqəmlər (vaxtlar) -- avtomatik yaranır
+\newcommand{\sfig}[3]{\begin{subfigure}[t]{#1}\centering\includegraphics[width=\linewidth]{figures/#2.pdf}\caption{#3}\end{subfigure}}
+\newcommand{\fillin}[1]{\textcolor{red}{\textbf{[#1]}}}  % yalnız komandanın dolduracağı sahələr
+
+% ---- IEEE üslubunda bölmə başlıqları ----------------------------------
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}[block]{\centering\normalsize\scshape}{\thesection.}{0.5em}{}
+\titleformat{\subsection}[block]{\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus 1ex minus .2ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.0ex plus 1ex minus .2ex}{0.6ex}
+
+% ---- Abstrakt / Açar sözlər IEEE qalın-tire üslubunda -----------------
+\newcommand{\abstractkw}[1]{\noindent\textbf{\textit{#1}}}
+
+\captionsetup{font=small,labelsep=period}
+\captionsetup[subfigure]{font=footnotesize,labelsep=period,skip=2pt}
+\setlength{\parindent}{1em}
+
+% =====================================================================
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+  \begin{center}
+    {\LARGE\bfseries Bakı Evlərinin Qiymətləndirilməsi:\\bina.az Elanlarında Qərar Ağacları və Tətbiqi\par}
+    \vspace{1.2em}
+    {\large Məhdi Tağızadə\par}
+    \vspace{0.5em}
+    {\itshape MLE-AI-201 Maşın Öyrənməsi, AI Academy --- II Axın\par}
+    \vspace{1.4em}
+  \end{center}
+  \begin{quote}
+    \small
+    \abstractkw{Abstrakt---}
+    Bu layihə bina.az satış elanlarından qiymət reqressiyası və median həddinə əsaslanan premium/standart təsnifatını araşdırır. Əsas model olaraq Gini, entropiya və MSE meyarları ilə sıfırdan, NumPy ilə yazılmış CART qərar ağacı, onun cost-complexity budaması və Random Forest ansamblı tətbiq edilmişdir. Hədəf sızması yaradan sütunlar çıxarılmış, təlimdə öyrənilən bütün statistikalar testdən ayrılmışdır. 57\,619 təmizlənmiş elan üzərində tək ağac reqressiyada $R^2=0.859$ (RMSE 134k~AZN), təsnifatda F1 = 0.923 göstərmişdir; 50 ağaclı Random Forest nəticəni $R^2=0.909$ (RMSE 119k~AZN) və F1 = 0.942 (ROC-AUC 0.987) səviyyəsinə qaldırır; ağac hər iki tapşırıqda xətti və RBF SVM-dən (F1 0.866 və 0.903) üstündür. Hesabat ağacın izah olunabilirliyini (qərar yolu, xüsusiyyət əhəmiyyəti), budamanın təsirini və xətaların harada cəmləşdiyini təhlil edir.
+
+    \vspace{0.6em}
+    \abstractkw{Açar sözlər---}qərar ağacı, dəstək vektor maşını,
+    Pegasos, təsadüfi Furye xüsusiyyətləri, random forest, ridge reqressiyası, coğrafi klasterləşdirmə, daşınmaz əmlak qiymətinin proqnozu.
+  \end{quote}
+  \vspace{1.0em}
+  \end{@twocolumnfalse}
+]
+
+% =====================================================================
+\section{Giriş}
+Onlayn elanlar Bakı mənzil bazarının əsas qiymət siqnalıdır, lakin elan qiymətləri küylü və ağır quyruqludur.
+Biz ictimai bina.az satış məlumatlarından qiymət modeli və ondan törənən premium/standart təsnifatçısı qururuq və bir qaydaya əməl edirik:
+öyrənmə alqoritmlərinin özləri sıfırdan yazılır. Töhfələrimiz bunlardır:
+(i)~hər bir öyrənilən statistikanın (doldurma, miqyaslama, səviyyə həddi) yalnız təlim hissəsindən götürüldüyü, sızmanı nəzərə alan məlumat emalı xətti;
+(ii)~bölgüləri scikit-learn-in bölgüləri ilə üst-üstə düşən, təsnifat və reqressiya üçün NumPy qərar ağacı;
+(iii)~marja/dəstək vektoru diaqnostikası və təsadüfi Furye xüsusiyyətləri ilə RBF genişlənməsi olan mini-batch Pegasos SVM;
+(iv)~ağacın dispersiyasını azaldan iki əlavə: cost-complexity budaması və hər düyündə təsadüfi xüsusiyyət seçimi olan Random Forest (OOB qiymətləndirməsi ilə);
+(v)~çarpaz yoxlama və bootstrap qeyri-müəyyənliyi, vaxt ölçmələri və xəta təhlili ilə scikit-learn ilə nəzarətli müqayisə.
+Bu məqalədəki bütün rəqəmlər tək bir əmrlə, \texttt{python -m src.run\_all} (tək prosessor nüvəsində təxminən \RuntimeMin{} dəqiqə), əldə olunur; layihənin ilkin modelləri üçün təkrar icra (başqa maşında, yenilənmiş kitabxana versiyaları ilə) bütün metrikləri eyni dəqiqliklə təkrarladı. Qrafiklər nəticələrdən ayrıca (\texttt{python -m src.plots}) çəkilir, buna görə yenidən öyrətmədən yenilənə bilər.
+
+\section{Əsas anlayışlar}
+CART üslublu ağac~\cite{cart} aşağıdakı natəmizlik azalmasını maksimallaşdıran bölgünü acgözlüklə seçir:
+$\Delta=I(t)-\tfrac{N_L}{N_t}I(L)-\tfrac{N_R}{N_t}I(R)$,
+burada $I$ Gini indeksi, Şennon entropiyası və ya (reqressiya üçün) dispersiyadır. Yumşaq marjalı SVM~\cite{svm}
+(\ref{eq:J}) tənliyindəki menteşə itkisi əsaslı primal məsələni minimallaşdırır; Pegasos~\cite{pegasos} onu
+$\eta_t=1/(\lambda t)$ addımı ilə stoxastik subqradiyent eniş vasitəsilə həll edir. Təsadüfi Furye xüsusiyyətləri~\cite{rff}
+sürüşməyə invariant nüvəni açıq sonlu ölçülü inikasla yaxınlaşdırır və bu, SVM təliminin nümunələrin sayına görə xətti qalmasını təmin edir.
+Ağacın əsas zəifliyi yüksək dispersiyadır; biz bunu iki yolla azaldırıq. (a)~\emph{Cost-complexity budaması}~\cite{cart}: tam böyüdülmüş ağacda $R_\alpha(T)=R(T)+\alpha\lvert T\rvert$ minimallaşdırılır ($R$ çəkili yarpaq natəmizliyi, $\lvert T\rvert$ yarpaq sayı), yəni natəmizlik qazancı $\alpha$-dan kiçik olan alt ağaclar yarpağa çevrilir. (b)~\emph{Random Forest}~\cite{rf}: bootstrap nümunələrində böyüdülmüş çox ağacın orta proqnozu; ağacları bir-birindən fərqləndirən əsas amil hər \emph{düyündə} yalnız təsadüfi xüsusiyyət alt çoxluğuna baxılmasıdır.
+scikit-learn~\cite{sklearn} yalnız baza modellərimizi təmin edir.
+
+\section{Məlumat və İlkin Emal}
+\textbf{Xam məlumat.} Məlumat bazasında Azərbaycan dilində 100\,775 satış elanı var və hamısı AZN ilə qiymətləndirilib (tək valyuta; çevirməyə ehtiyac yoxdur).
+Cədvəl~\ref{tab:cleaning} hər təmizləmə qaydasını və onun təsirini göstərir; bütün qaydalar sabit, sahəyə əsaslanan hədlərdir,
+məlumat üzərində öyrənilmiş statistikalar deyil. Ən böyük təsir təkrarların silinməsindən gəlir: 36\,321 sətir eyni elan URL-nin təkrar skreypinqləri idi.
+Qalsaydı, bir elan həm təlim, həm də test çoxluğunda ola və bütün nəticələri şişirdə bilərdi. Biz ən son skreipinqi saxlayırıq, həmçinin
+yeni URL altında yenidən yerləşdirilmiş 692 yaxın təkrarı (eyni rayon, kateqoriya, sahə, otaq sayı, mərtəbələr, qiymət, koordinatlar) silirik.
+Biz yaşayış bazarını saxlayırıq (yeni tikili, köhnə tikili, ev/villa); torpaq sahələri \emph{sot} (100\,m$^2$) ilə qiymətləndirilir,
+qaraj, ofis və kommersiya obyektləri isə fərqli qiymət məntiqinə tabedir.
+
+\begin{table}[t]
+  \centering
+  \caption{Təmizləmə jurnalı (hər sabit qaydanın sildiyi sətirlər).}
+  \label{tab:cleaning}
+  \small
+  \resizebox{\columnwidth}{!}{\input{tables/cleaning}}
+\end{table}
+
+\textbf{Sızma və xaric edilmiş sütunlar.} \texttt{unit\_price} bir m$^2$-in qiymətidir (biz $\texttt{unit\_price}\times\text{sahə}/\texttt{price}\approx1.00$ olduğunu yoxladıq)
+və \texttt{total\_price} \texttt{price}-ı təkrar edir; hər ikisi bütün modellərin girişindən çıxarılıb. Biz həmçinin \texttt{views} (elandan sonrakı populyarlıq),
+\texttt{vip}/\texttt{featured} (qiymətdən sonra təyin olunan ödənişli təşviq), identifikatorları və satıcı adlarını, 99.8\,\% boş olan tikili növü sahəsini,
+artıq olan \texttt{repair}/\texttt{mortgage}/\texttt{bill\_of\_sale} surətlərini və \texttt{city} sütununu (99.7\,\% Bakı; məlumat koordinatlardadır) çıxarırıq.
+
+\textbf{Xüsusiyyətlər (25).} Sahə, otaq sayı (10-da winsorlanıb), mərtəbə, binanın mərtəbə sayı, mərtəbə nisbəti, birinci/axırıncı mərtəbə göstəriciləri, sotla torpaq sahəsi
+(mənzillər üçün 0), enlik, uzunluq, şəhər mərkəzinə məsafə, təmirli, ipoteka mümkündür, kupça, mülkiyyətçi-vasitəçi göstəriciləri, one-hot
+kateqoriya (yeni tikili / köhnə tikili / ev-villa), one-hot rayon tipi (metro ərazisi, rayon, qəsəbə, digər) və üç çatışmayan dəyər
+göstəricisi (otaq, mərtəbə, təmir). Azərbaycandan kənardakı koordinatlar atılır. Boş dəyərlər \emph{təlim} medianları ilə doldurulur; SVM üçün
+sağa əyilmiş sütunlara $\log(1+x)$ tətbiq edilir və bütün xüsusiyyətlər təlim ortası/standart kənarlaşması ilə standartlaşdırılır.
+
+\textbf{Tapşırıqlar və bölgü.} A tapşırığı $\log(\text{qiymət})$-i reqressiya edir və metrikləri həm log, həm də AZN miqyasında bildirir. B tapşırığı elanı
+qiyməti \emph{təlim çoxluğunun} medianını (208\,000~AZN) aşdıqda \emph{premium} kimi etiketləyir; eyni hədd validasiya və test üçün təkrar istifadə olunur.
+70/15/15 bölgüsü (seed 42) qiymət desillərinə görə təbəqələşdirilib ki, ucuz və bahalı elanlar hər bölgüdə bərabər təmsil olunsun;
+desillər yalnız sətirləri bölgülərə təyin edir və onlardan heç bir statistika modelə daxil olmur. Nəticədə premium payları 49.9/50.0/49.9\,\%-dir.
+
+\begin{table}[t]
+  \centering
+  \caption{Təmizləmədən sonra verilənlər çoxluğunun xülasəsi.}
+  \label{tab:data}
+  \small
+  \input{tables/data}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \sfig{0.31\textwidth}{eda_price}{Qiymət}\hfill\sfig{0.31\textwidth}{eda_log_price}{log(qiymət) və hədd}\hfill\sfig{0.31\textwidth}{eda_area_price}{Sahə və qiymət}
+  \caption{Təmizlənmiş məlumatın kəşfiyyat təhlili. (a)~Qiymət sağa əyilmişdir (median 208k~AZN, orta 255k~AZN), ona görə $\log(\text{qiymət})$ modelləşdiririk. (b)~Loqarifmdən sonra paylanma simmetrikləşir; qırıq xətt təlim medianı ilə təyin olunan premium həddidir. (c)~Sahə əsas təsiredici amildir və eyni sahədə üç kateqoriya fərqli qiymət səviyyəsində yerləşir (evlər ən çox yayılan və dəyişkən qrupdur).}
+  \label{fig:eda}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\columnwidth]{figures/eda_location.pdf}
+  \caption{Bakı üzrə qiymət xəritəsi (rəng = $\log$(qiymət)). Qiymət mərkəz və sahil zolağında yüksək, kənar qəsəbələrdə aşağıdır; ağac enlik/uzunluq üzrə bölgülərlə bu sərhədləri öyrənir.}
+  \label{fig:map}
+\end{figure}
+
+\section{Metod}
+\subsection{Qərar ağacı (sıfırdan)}
+Bir sinif hər iki tapşırığı yerinə yetirir. Sinif tezlikləri $p_k$ olan təsnifat üçün meyarlar
+$G=1-\sum_k p_k^2$ və $H=-\sum_k p_k\log_2 p_k$-dir; reqressiya üçün $I=\tfrac1{N}\sum_i(y_i-\bar y)^2$.
+Hər düyündə və hər xüsusiyyət üçün dəyərləri bir dəfə çeşidləyir və ardıcıl fərqli dəyərlər arasındakı \emph{bütün} orta nöqtələri
+yığılmış sinif saylarından (və ya yığılmış $\sum y,\sum y^2$-dən) istifadə edərək qiymətləndiririk; bu, hər düyün üçün $O(dn\log n)$ başa gəlir və ən böyük $\Delta$-lı bölgü saxlanılır.
+Böyümə düyün təmiz olduqda və ya \texttt{max\_depth}, \texttt{min\_samples\_split},
+\texttt{min\_samples\_leaf} və ya \texttt{min\_impurity\_decrease} bölgünü qadağan etdikdə dayanır. scikit-learn-də olduğu kimi, sonuncu meyar
+çəkili azalmadan $\tfrac{N_t}{N}\Delta\ge\tau$ istifadə edir. Yarpaq çoxluq sinfini proqnozlaşdırır (sinif tezlikləri \texttt{predict\_proba} verir) və ya hədəfin ortasını;
+proqnoz yastılaşdırılmış düyün massivi üzərində vektorlaşdırılıb. Xüsusiyyət əhəmiyyəti çəkili natəmizlik azalmasının normallaşdırılmış cəmidir.
+Test dəsti tətbiqi scikit-learn ilə tam müəyyən edilmiş sadə nümunədə (Gini, entropiya və MSE üçün eyni xüsusiyyətlər və hədlər),
+təsadüfi məlumatlarda müqayisə edir, həmçinin hər dayanma qaydasının ağacı kiçiltdiyini və yarpaqların \texttt{min\_samples\_leaf}-ə riayət etdiyini yoxlayır.
+
+\subsection{Budama və Random Forest (sıfırdan)}
+\textbf{Budama.} Hər daxili düyün $t$ üçün $g(t)=\dfrac{R(t)-R(T_t)}{\lvert T_t\rvert-1}$ hesablanır ($T_t$ --- $t$ altındakı, artıq budanmış alt ağac); $g(t)\le\alpha$ olduqda $t$ yarpağa çevrilir. Aşağıdan yuxarı tək ötürmə Breiman və b. ardıcıllığının verilmiş $\alpha$ üçün optimal alt ağacını verir; vahid testlər yarpaq sayının scikit-learn-in \texttt{ccp\_alpha} nəticəsi ilə üst-üstə düşdüyünü yoxlayır. $\alpha$ validasiyada seçilir (17 qiymətlik loqarifmik şəbəkə, $10^{-7}$--$10^{-3}$).
+\textbf{Random Forest.} Hər ağac bootstrap nümunəsində, \texttt{min\_samples\_leaf}$=3$ və dərinlik məhdudiyyəti olmadan böyüdülür; hər düyündə təsnifat üçün $\lfloor\sqrt d\rfloor=5$, reqressiya üçün $\lfloor d/3\rfloor=8$ təsadüfi xüsusiyyət axtarılır. Reqressiyada ağacların orta proqnozu, təsnifatda yarpaq sinif tezliklərinin ortası (yumşaq səsvermə) istifadə olunur. Hər sətir üçün onu görməyən ağacların proqnozu (\emph{out-of-bag}, OOB) test məlumatına toxunmadan ümumiləşdirmə xətasını qiymətləndirir. Qeyd: xüsusiyyət alt çoxluğunu hər \emph{ağac} üçün bir dəfə seçmək yalnız ``təsadüfi alt fəza'' üsuludur və ağacları kifayət qədər fərqləndirmir (Bölmə~\ref{sec:bonus}).
+
+\subsection{Dəstək vektor maşını (sıfırdan)}
+Biz aşağıdakını minimallaşdırırıq:
+\begin{equation}
+  J(\mathbf{w},b)=\tfrac{\lambda}{2}\lVert\mathbf{w}\rVert^{2}
+  +\tfrac{1}{n}\sum_{i=1}^{n}\max\!\big(0,\,1-y_i(\mathbf{w}^{\top}\mathbf{x}_i+b)\big),\quad y_i\in\{\pm1\}.
+  \label{eq:J}
+\end{equation}
+Mini-batch Pegasos (batch 256) yeniləmələri, $B_t$ batch və $V_t=\{i\in B_t: y_i\langle\mathbf{w}_t,\mathbf{x}_i\rangle<1\}$ olmaqla,
+\begin{equation}
+  \mathbf{w}_{t+1}=(1-\eta_t\lambda)\,\mathbf{w}_t+\frac{\eta_t}{|B_t|}\sum_{i\in V_t}y_i\mathbf{x}_i,\qquad \eta_t=\frac1{\lambda t},
+\end{equation}
+şəklindədir və ardınca istəyə bağlı olaraq $\lVert\mathbf{w}\rVert\le1/\sqrt{\lambda}$ kürəsinə proyeksiya aparılır. Sürüşmə (bias) sabit xüsusiyyət əlavə edərək $\mathbf{w}$-yə daxil edilir;
+iterasiyaların son yarısı ortalanır ki, bu da son iterasiyanın seçmə küyünün çoxunu aradan qaldırır. Pegasos-un təxminən
+$1/\lambda$ addıma ehtiyacı olduğuna görə epox büdcəsi $\lambda$ azaldıqca artır ($\lambda\ge10^{-3}$ üçün 30 epox, $10^{-6}$ üçün 3000-ə qədər); ilkin
+sabit büdcə ilə icra kiçik $\lambda$ modellərini yığılmamış qoydu, buna görə büdcəni miqyaslayırıq.
+Biz $\lVert\mathbf{w}\rVert$, marja eni $2/\lVert\mathbf{w}\rVert$ və dəstək vektorlarını ($y_i f(\mathbf{x}_i)\le1$) bildiririk.
+Qeyri-xəttilik təsadüfi Furye xüsusiyyətləri ilə əldə olunur: $\varphi(\mathbf{x})=\sqrt{2/D}\cos(W\mathbf{x}+\mathbf{c})$, $W\sim\mathcal N(0,2\gamma I)$ və $D=500$,
+beləliklə $\varphi(\mathbf{x})^\top\varphi(\mathbf{x}')\approx e^{-\gamma\lVert\mathbf{x}-\mathbf{x}'\rVert^2}$. Biz bunu nüvələşdirilmiş Pegasos əvəzinə seçdik, çünki sonuncu $n\times n$ nüvə matrisinə
+($40\,337^2\approx1.6\times10^9$ element) və hər proqnoz üçün $O(n)$ işə ehtiyac duyur.
+
+\section{Eksperimental Qurulum}
+\textbf{Protokol.} Təlim çoxluğunda öyrən, hiperparametrləri yalnız validasiyada seç, test çoxluğunu yalnız bir dəfə bildir. Ən yaxşı validasiya göstəricisindən 0.002 daxilində olan konfiqurasiyalardan
+ən sadəsini (ən az yarpaq, ən güclü requlyarizasiya) seçirik. Şəbəkələr: hər iki meyar üçün ağac \texttt{max\_depth} $\in\{1,\dots,18,\infty\}$,
+sonra \texttt{min\_samples\_leaf} $\in\{1,\dots,200\}$; SVM $\lambda\in\{10^{-6},\dots,10^{-1}\}$, $\gamma\in\{0.005,0.02,0.05,0.1\}$, RBF $\lambda\in\{10^{-5},10^{-4},10^{-3}\}$.
+Budama üçün tam ağac (\texttt{min\_samples\_leaf}$=1$) böyüdülür və yuxarıdakı $\alpha$ şəbəkəsi yoxlanılır; Random Forest üçün ağac sayı 50-də sabitdir (tənzimlənməyib). Bütün seed-lər 42-dir.
+\textbf{Metriklər} sıfırdan həyata keçirilib və scikit-learn ilə vahid testlərdən keçirilib: RMSE, MAE, $R^2$ (A tapşırığı); dəqiqlik, presizion, resoll, F1, ROC-AUC, PR-AUC, qarışıqlıq matrisi (B tapşırığı).
+\textbf{Qeyri-müəyyənlik:} test çoxluğunda 95\,\% bootstrap intervalları (200 təkrar seçmə) və təlim+validasiya üzərində 5 qat çarpaz yoxlama; doldurma, miqyaslama və səviyyə həddi hər qatın daxilində yenidən öyrənilir.
+\textbf{Baza modellər} uyğun parametrlərlə istifadə olunur: eyni meyar, dərinlik və yarpaq ölçüsü ilə scikit-learn ağacları; \texttt{SGDClassifier} (hinge, L2, $\alpha=\lambda$, eyni epoxlar, bizimkinə uyğunlaşdırmaq üçün iterasiya ortalaması, \texttt{Pipeline}-da miqyaslama);
+\texttt{SVC} (RBF, eyni $\gamma$, $C=1/(\lambda n)$) 15\,000 sətirlik alt nümunədə, çünki onun xərci $n$ ilə kvadratik artır. Sabit proqnozlaşdırıcılar istinad mərhələləri verir.
+
+\section{Nəticələr}
+\textbf{Əsas nəticə.} Cədvəl~\ref{tab:resA} və~\ref{tab:resB} bootstrap intervalları və CV orta$\pm$std ilə test nəticələrini göstərir. Tək ağacımız ($R^2_{\log}=0.859$, RMSE 134k~AZN, MAE 48.2k~AZN) və onun scikit-learn əkizi ($R^2_{\log}=0.859$, RMSE 134k~AZN) $\log(\text{qiymət})$ dispersiyasının 85\,\%-dən çoxunu izah edir (ağacın ümumi median mütləq faiz xətası 10.8\,\%), təlim ortası baza modeli üçün isə $R^2\approx0$ və RMSE 242k~AZN-dir. Onların çarpaz yoxlanmış RMSE$_{\log}$ dəyərləri, $0.238\pm0.005$ və $0.238\pm0.004$, qatdan kənar sabit ümumiləşdirməni təsdiqləyir. AZN miqyasında $R^2$ 0.68-dir, çünki bu miqyasda kvadratik xəta bir neçə ultra-lüks elan tərəfindən qeyri-mütənasib dərəcədə cərimələnir. \textbf{Random Forest} (50 ağac) bunu daha da yaxşılaşdırır: $R^2_{\log}=0.909$, RMSE 119k~AZN (11\,\% aşağı), MAE 36.5k~AZN (24\,\% aşağı), median mütləq faiz xətası isə 10.8\,\%-dən 6.9\,\%-ə düşür. Test məlumatından istifadə etməyən OOB qiymətləndirməsi ($R^2_{\log}=0.910$, RMSE$_{\log}=0.191$) test nəticəsi ilə uyğundur, yəni artım təsadüfi deyil. Xətti Ridge ($R^2_{\log}=0.755$) ağaclardan xeyli zəifdir.
+
+\begin{table}[t]
+  \centering
+  \caption{A tapşırığı (qiymət reqressiyası), test çoxluğu; son sütun 5 qat CV-dir.}
+  \label{tab:resA}
+  \small
+  \resizebox{\columnwidth}{!}{\input{tables/results_a}}
+\end{table}
+
+\begin{table*}[t]
+  \centering
+  \caption{B tapşırığı (premium və standart), bootstrap 95\,\% intervalı ilə test çoxluğu; CV F1 5 qat üzrə orta$\pm$std-dir; təlim vaxtı tam təlim bölgüsündə bir öyrətmə üçündür (alt nümunə sətirləri üçün 15k sətir).}
+  \label{tab:resB}
+  \small
+  \input{tables/results_b}
+\end{table*}
+
+\textbf{B tapşırığı.} Tək ağac (F1 0.923, 95\,\% EA 0.917--0.928, dəqiqlik 0.923) istənilən SVM-dən əhəmiyyətli dərəcədə yaxşıdır (intervallar üst-üstə düşmür). \textbf{Random Forest} F1 0.942 (EA 0.937--0.947), dəqiqlik 0.942 və ROC-AUC 0.987 ilə tək ağacdan da statistik olaraq üstündür (intervallar üst-üstə düşmür): səhvlərin sayı 666-dən 502-ə enir. Xətti Pegasos (F1 0.866) \texttt{SGDClassifier}-dən (F1 0.866; proqnozların 99.9\,\%-i eyni) praktiki olaraq fərqlənmir. RBF genişlənməsi F1 0.903 (ROC-AUC 0.969) göstərir və scikit-learn-in dəqiq \texttt{SVC-RBF} modelinə (0.904) uyğun gəlir, eyni zamanda açıq nüvə matrisini saxlamadan əhəmiyyətli dərəcədə sürətli proqnoz verir.
+
+\begin{figure*}[t]
+  \centering
+  \sfig{0.32\textwidth}{tree_depth_cls}{B: F1 və dərinlik}\hfill\sfig{0.32\textwidth}{tree_depth_reg}{A: RMSE və dərinlik}\hfill\sfig{0.32\textwidth}{tree_learning_curve}{Öyrənmə əyrisi}
+  \caption{Validasiya məlumatında ağac modelinin seçilməsi. Təlim göstəricisi (qırıq xətt) dərinliklə sonsuz yaxşılaşır, validasiya göstəricisi isə 12-ci dərinlik ətrafında platoya çatır (a) və minimuma düşür (b): bu, həddindən artıq öyrənmənin (overfitting) nişanıdır. Öyrənmə əyrisi (c) 40k sətirdə hələ də yüksəlir, yəni ağac üçün əlavə məlumat faydalıdır.}
+  \label{fig:tree}
+\end{figure*}
+
+\textbf{Ağac hiperparametrləri.} Gini 6-cı dərinlikdən başlayaraq hər dərinlikdə entropiyadan üstündür (ən yaxşı validasiya F1 0.930-a qarşı 0.924, Şək.~\ref{fig:tree}).
+Məhdudiyyətsiz ağacın 2\,656 yarpağı, 29 dərinliyi, təlim F1 0.9999 və validasiya F1 0.927-dir; 12-ci dərinlik daha yaxşı ümumiləşdirir. \texttt{min\_samples\_leaf}$=5$ ilə seçilmiş
+təsnifatçının 877 yarpağı var (validasiya F1 0.928), reqressor isə 12 dərinlik və 10 yarpaq ölçüsü istifadə edir (1\,021 yarpaq, validasiya RMSE 0.234).
+Cədvəl~\ref{tab:stop} hər dayanma qaydasının ağacı həqiqətən dəyişdiyini göstərir.
+
+\begin{table}[t]
+  \centering
+  \caption{Hər dayanma qaydasının təsiri (B tapşırığı, təlim bölgüsü).}
+  \label{tab:stop}
+  \small
+  \input{tables/stopping}
+\end{table}
+
+\textbf{Budama.} Tam ağac (B: 2,656 yarpaq; A: 31,316 yarpaq) validasiyada seçilən $\alpha$ ilə 706 və 834 yarpağa qədər kiçilir (Cədvəl~\ref{tab:prune}, Şək.~\ref{fig:prune}). B tapşırığında budanmış ağac validasiyada tam ağacdan yaxşıdır (0.932 qarşı 0.927) və testdə F1 0.926 verir (dərinlik/yarpaq limiti ilə seçilmiş ağac: 0.923; intervallar üst-üstə düşür), yəni eyni dəqiqlik daha kiçik ağacla əldə edilir. A tapşırığında validasiyadakı kiçik üstünlük (0.2333 qarşı 0.2371) testə keçmədi: RMSE$_{\log}$ 0.243 qarşı 0.236. Nəticə: budama ağacın ölçüsünü nəzarətdə saxlamaq üçün dərinlik/yarpaq limitləri qədər yaxşı vasitədir, lakin onları aşmır; dispersiyanı əsl azaldan ansambldır (aşağıda).
+
+\begin{table}[t]
+  \centering
+  \caption{Cost-complexity budaması: seçilmiş $\alpha$ və test nəticəsi.}
+  \label{tab:prune}
+  \small
+  \resizebox{\columnwidth}{!}{\input{tables/pruning}}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \sfig{0.42\textwidth}{tree_pruning_cls}{B: validasiya F1 (mavi) və yarpaq sayı (nöqtəli)}\hfill\sfig{0.42\textwidth}{tree_pruning_reg}{A: validasiya RMSE (yaşıl) və yarpaq sayı (nöqtəli)}
+  \caption{Budama yolu: $\alpha$ artdıqca ən zəif budaqlar ardıcıl kəsilir (qara qırıq xətt = validasiyada seçilən $\alpha$). Təsnifatda F1 $\alpha$-nın böyük hissəsində dəyişmir və yalnız çox böyük $\alpha$-da düşür; reqressiyada xəta U-şəklindədir (çox böyük ağac küyü öyrənir, çox kiçik ağac fərqləri itirir).}
+  \label{fig:prune}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/tree_diagram_cls.pdf}
+  \caption{Budanmış təsnifat ağacının ilk üç səviyyəsi. Hər qutuda bölgü şərti, düyündəki təlim elanlarının sayı ($n$) və premium payı var (rəng qırmızıya çevrildikcə düyün premiuma yaxınlaşır); «hə» sol, «yox» sağ budaqdır. Ağac kökdə sahəni ($\le 90$~m$^2$), sonra mərkəzə məsafəni soruşur; yeni elan şərtlərə cavab verə-verə yarpağa çatır və yarpağın çoxluq sinfi proqnoz olur --- ağacın izah olunabilirliyi budur.}
+  \label{fig:diagram}
+\end{figure*}
+
+\textbf{scikit-learn ilə uyğunluq.} Cədvəl~\ref{tab:agree} test çoxluğunda proqnoz uyğunluğunu göstərir. Ağaclar dayaz dərinlikdə eynidir (3 və 6-cı dərinlikdə 100\,\%),
+seçilmiş konfiqurasiyada B tapşırığı proqnozlarının 99.9\,\%-də üst-üstə düşür (ilk üç səviyyə: hər iki tapşırıq üçün 7/7 eyni bölgü) və yalnız dərin ağaclarda ayrılır,
+burada məhdudiyyətsiz dərinlikli reqressor scikit-learn-in 32\,928 yarpağına qarşı 31\,316 yarpaq saxlayır. Ehtimal olunan səbəblər bərabər yaxşı bölgülər arasında qərarsızlığın həllidir
+(scikit-learn xüsusiyyətləri təsadüfi ardıcıllıqla gəzir, biz ən aşağı indeksi götürürük) və onun daxili float32 təsviridir ki, bu da yaxın bərabər bölgülərdə hədləri dəyişdirir; hər ikisi düyünlər kiçildikcə daha çox əhəmiyyət kəsb edir.
+Biz bu iki təsiri eksperimental olaraq ayırmadıq.
+
+\begin{table}[t]
+  \centering
+  \caption{Bizim ağac ilə scikit-learn ağacı arasında test çoxluğunda proqnoz uyğunluğu.}
+  \label{tab:agree}
+  \small
+  \resizebox{\columnwidth}{!}{\input{tables/agreement}}
+\end{table}
+
+\textbf{Sınanıb, qəbul edilməyənlər.} Ağacın qura bilmədiyi nisbətləri (sahə/otaq, torpaq/sahə) və rayon ya şəbəkə xanası üzrə təlimdə hesablanmış orta $\log$-qiyməti (hədəf kodlaşdırması; təlim sətirləri üçün qatdan kənar, ona görə sətir öz qiymətini görmür) əlavə xüsusiyyət kimi yoxladıq (Cədvəl~\ref{tab:abl}, yalnız validasiya). Heç biri F1-i yaxşılaşdırmır (əsas 0.928, variantlar 0.921--0.926); ən yaxşı RMSE$_{\log}$ fərqi (0.2307 qarşı 0.2340) validasiya səs-küyü daxilindədir. Ağac enlik/uzunluq üzrə bölgülərlə məkanı artıq tutur, ona görə 25 xüsusiyyət saxlanılıb.
+
+\begin{table}[t]
+  \centering
+  \caption{Əlavə xüsusiyyətlərin təsiri (validasiya, final ağac konfiqurasiyaları).}
+  \label{tab:abl}
+  \small
+  \resizebox{\columnwidth}{!}{\input{tables/ablation}}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \sfig{0.32\textwidth}{svm_objective}{Məqsəd funksiyası}\hfill\sfig{0.32\textwidth}{svm_margin}{Marja və validasiya}\hfill\sfig{0.32\textwidth}{svm_schedules}{Addım cədvəlləri}
+  \caption{SVM tədqiqatı. (a)~Epox büdcəsi $1/\lambda$ kimi miqyaslandıqda təlim məqsədi $J$ (xam iterasiyalar) kiçik $\lambda$ üçün eyni platoya ($\approx0.33$) yaxınlaşır; böyük $\lambda$-da plato daha yuxarıdadır, çünki güclü requlyarizasiya minimumun özünü artırır. (b)~Marja eni $2/\lVert\mathbf{w}\rVert$ $\lambda$ ilə artır, validasiya F1/AUC isə $10^{-2}$-yə qədər demək olar ki, sabit qalır, sonra düşür. (c)~Cədvəllər: $1/(\lambda t)$ ən aşağı məqsədə çatır.}
+  \label{fig:svm}
+\end{figure*}
+
+\textbf{SVM tədqiqatı.} Cədvəl~\ref{tab:lam} $\lambda$-nın təsirini göstərir. Validasiya F1 $\lambda\le10^{-3}$ üçün sabitdir (0.874) və daha güclü requlyarizasiyada pisləşir, marja isə 0.46-dan 1.70-ə qədər genişlənir, bu da klassik
+meyl--marja kompromisidir. Biz $\lambda=10^{-3}$ seçirik, yəni tolerantlıq daxilində ən güclü requlyarizasiya: $\lVert\mathbf{w}\rVert=2.84$, marja 0.705 və 40\,337 təlim nöqtəsindən 13\,246-sı (33\,\%) dəstək vektorudur
+(siniflərin üst-üstə düşməsi çox nöqtənin marjanı pozmasına səbəb olur). $1/(\lambda t)$ cədvəli 30 epoxdan sonra $J=0.3282$ nəticəsinə çatır, $0.5/\sqrt t$ üçün 0.3311, sabit 0.01 üçün isə 0.3363;
+bir epox kifayət deyil ($J=0.545$), amma beş epox artıq son dəyərin 1\,\%-i daxilinə çatır. RBF modeli üçün ən yaxşı validasiya parametrləri $\gamma=0.02$, $\lambda=10^{-5}$ (100 epox) və 8\,503 dəstək vektorudur.
+
+\begin{table}[t]
+  \centering
+  \caption{Xətti SVM, $\lambda$-nın təsiri (validasiya). Yığ.: son iterasiyanın məqsəd funksiyası ortalanmışın 5\,\%-i daxilindədir.}
+  \label{tab:lam}
+  \small
+  \resizebox{\columnwidth}{!}{\input{tables/svm_lambda}}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \sfig{0.245\textwidth}{roc}{ROC}\hfill\sfig{0.245\textwidth}{confusion_tree}{Qərar ağacı}\hfill\sfig{0.245\textwidth}{confusion_rf}{Random Forest}\hfill\sfig{0.245\textwidth}{confusion_svm}{Xətti SVM}
+  \caption{Test çoxluğunda B tapşırığı. (a)~ROC əyriləri: sol-yuxarı küncə yaxınlıq daha yaxşı ayırmanı göstərir (AUC: forest 0.987, ağac 0.964, xətti SVM 0.942). (b--d)~Qarışıqlıq matrisləri: ağac və forest iki xəta növünü təxminən bərabər paylayır, xətti SVM isə iki dəfəyə yaxın çox səhv edir.}
+  \label{fig:eval}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \sfig{0.48\textwidth}{model_cmp_cls}{B: test F1 və 95\% EA}\hfill\sfig{0.48\textwidth}{model_cmp_reg}{A: test RMSE$_{\log}$}
+  \caption{Modellərin test müqayisəsi. Random Forest hər iki tapşırıqda ən yaxşıdır; budanmış ağac tam ağacla eyni səviyyədədir; ağaclar SVM-lərdən və Ridge-dən xeyli üstündür.}
+  \label{fig:cmp}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \sfig{0.32\textwidth}{importance_cls}{B: ağac və forest}\hfill\sfig{0.32\textwidth}{importance_reg}{A: ağac və forest}\hfill\sfig{0.32\textwidth}{importance_svm}{Xətti SVM çəkiləri}
+  \caption{Xüsusiyyət əhəmiyyəti: natəmizliyə əsaslanan ağac və Random Forest əhəmiyyəti (a, b) və standartlaşdırılmış xüsusiyyətlərdə xətti SVM-in ən böyük çəkiləri (c). Sahə və mərkəzə məsafə hər üç halda üstünlük təşkil edir; forest təsiri daha çox xüsusiyyətə yayır, çünki hər düyündə yalnız təsadüfi alt çoxluğa baxılır.}
+  \label{fig:imp}
+\end{figure*}
+
+\textbf{Modellərin istifadə etdikləri.} Sahə ağacın ümumi natəmizlik azalmasının 59\,\%-ni (B tapşırığı) və 61\,\%-ni (A tapşırığı) təmin edir; mərkəzə məsafə və enlik/uzunluq daha 29\,\% (B) və 30\,\% (A) əlavə edir. Random Forest eyni sıralamanı saxlayır, lakin təsiri bölüşdürür (sahə 42\,\%, otaq sayı 11\,\%). Xətti SVM də eyni fikirdədir:
+sahə (+2.53) və mərkəzə məsafə ($-0.67$) ən böyük çəkilərə malikdir. \texttt{cat\_house\_villa} və \texttt{floor\_missing} üçün eyni $-0.43$ çəkiləri kollinearlığı əks etdirir (evlərdə mərtəbə məlumatı yoxdur), buna görə onlar birlikdə oxunmalıdır.
+
+\textbf{Sürət.} 40\,337 təlim sətirində bizim ağac \tTreeOurs\,s-də öyrənir, scikit-learn isə \tTreeSk\,s-də (\tTreeRatio$\times$ yavaş; saf NumPy kompilyasiya olunmuş koda qarşı) və təlim vaxtı hər ikisi üçün təxminən $n$ ilə xətti artır (Şək.~\ref{fig:time}). Bizim Pegasos \tPegOurs\,s tələb edir, \texttt{SGDClassifier} isə \tSgd\,s. RBF modelləri üçün \texttt{SVC} 15k sətirdə \tSvcSub\,s tələb edir və kvadratik miqyaslanır, bizim RFF SVM alt nümunədə \tRffSub\,s, bütün 40k sətirdə isə \tRffFull\,s-də öyrənir. Budanmış ağac (tam ağacın böyüdülməsi daxil) \tPrune\,s, 50 ağaclı Random Forest təsnifat üçün \tRfCls\,s, reqressiya üçün \tRfReg\,s tələb edir: ansambl tək ağacdan təxminən ağac sayı qədər bahadır. Vaxtlar bu maşından tək icradan götürülüb.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{figures/fit_time.pdf}
+  \caption{Təlim ölçüsünə görə öyrənmə vaxtı (log--log).}
+  \label{fig:time}
+\end{figure}
+
+\section{Xəta Təhlili, Müzakirə və Məhdudiyyətlər}
+\textbf{A tapşırığı.} Xətalar qiymət paylanması üzrə bərabər deyil. Ağac yarpaq ortalarına doğru reqressiya edir: ən ucuz desil orta hesabla 20.7\,\% çox, ən bahalı desil isə 8.2\,\% az proqnozlaşdırılır; qiymətlərin ən yüksək 1\,\%-i (87 elan) üçün orta xəta $-31$\,\%, median mütləq xəta isə 36\,\%-dir.
+Hissə-hissə sabit model təlim diapazonundan kənara ekstrapolyasiya edə bilməz ki, bu da AZN miqyasında aşağı $R^2$-ni izah edir. Evlər ən çətin kateqoriyadır (median mütləq xəta 21.1\,\%, RMSE$_{\log}$ 0.405), yeni və köhnə tikili mənzillər üçün isə 9.9\,\% və 9.1\,\%-dir (0.185/0.190):
+evlərin qiyməti torpağın keyfiyyətindən və vəziyyətindən asılıdır, bunları xüsusiyyətlərimiz yalnız torpaq sahəsi vasitəsilə əks etdirir. Təlimdə 30-dan az elanı olan rayonlarda median xəta 30.4\,%, 300 və daha çox elanı olan rayonlarda isə 10.3\,\%-dir; yaxşı müşahidə olunan yerlər arasında ən pisləri Bilgəh və Mehdiabad kimi dəniz kənarı qəsəbələrdir (31\,\%).
+
+Random Forest median xətanı 10.8\,\%-dən 6.9\,\%-ə endirir, lakin bu əsas xəta rejimini aradan qaldırmır: ən ucuz desil hələ də 19\,\% çox, ən bahalı desil 9\,\% az, ən bahalı 1\,\% isə orta hesabla 34\,\% az proqnozlaşdırılır (Şək.~\ref{fig:err}) --- ekstrapolyasiya məhdudiyyəti bütün ağac əsaslı modellərə xasdır.
+
+\begin{figure*}[t]
+  \centering
+  \sfig{0.32\textwidth}{bias_decile}{A: desillərdə yanlılıq}\hfill\sfig{0.32\textwidth}{error_threshold}{B: həddə yaxınlıq}\hfill\sfig{0.32\textwidth}{error_category}{B: kateqoriya}
+  \caption{Xəta təhlili. (a)~Ən ucuz elanlar yuxarı, ən bahalılar aşağı qiymətləndirilir (ağac yarpaq ortalarına doğru reqressiya edir). (b)~B tapşırığında səhvlər qiyməti hədd ətrafında olan elanlarda cəmləşir; həddən uzaqda xəta demək olar ki, sıfırdır. (c)~Evlər bütün modellər üçün ən çətin kateqoriyadır.}
+  \label{fig:err}
+\end{figure*}
+
+\textbf{B tapşırığı.} Xətalar etiketin təbiətcə qeyri-müəyyən olduğu yerdə cəmləşir: hədd ətrafında təxminən 10\,\% daxilində yerləşən test elanlarının 11.6\,\%-i ağacın xətalarının 48\,\%-ni verir (RBF SVM üçün 51\,\%, xətti üçün 41\,\%) və ağac onların 32\,\%-ində, ümumi 7.7\,\%-ə qarşı, səhv edir.
+Evlər yenə ən çətindir (ağac xətası 10.4\,\%, yeni tikililər üçün 7.0\,\%, köhnə tikililər üçün 7.7\,\%; forest üçün müvafiq olaraq 8.3, 5.2 və 5.7\,\%). Forest ümumi xətanı 7.7\,\%-dən 5.8\,\%-ə endirir, lakin xətaların 49\,\%-i yenə də həddin $\pm10$\,\% daxilindədir.
+
+\textbf{Ağac niyə qalib gəlir və meyl--dispersiya mənzərəsi.} Qiymət təxminən sahə və məkan amilinin hasilidir, rayon sərhədlərində kəskin sıçrayışlarla; enlik, uzunluq və sahə üzrə oxa paralel bölgülər bunu birbaşa tutur, xətti SVM isə tuta bilmir (0.866), 500 komponentli RFF isə qarşılıqlı təsiri daha az kəskin yaxınlaşdırır (0.903).
+Ağac yüksək dispersiyalı öyrənəndir (forest məhz bunu azaldır: bir ağacdan 50 ağaca keçdikdə test RMSE$_{\log}$ 0.266-dən 0.190-ə düşür, Şək.~\ref{fig:rf}): məhdudiyyətsiz ağac təlim F1 0.9999-a, validasiya F1 isə 0.927-yə çatır və dərinlik/yarpaq ölçüsü məhdudiyyətləri az meyl hesabına daha aşağı dispersiya alır. Öyrənmə əyrisi 40k sətirdə hələ də yüksəlir (2k sətirdə validasiya F1 0.887, 40k-da 0.928), buna görə daha çox məlumat daha çox tənzimləmədən daha faydalı olardı.
+
+\textbf{Məhdudiyyətlər.}
+(1)~Məlumatlar bir qısa skreypinq pəncərəsindən götürülmüş elan qiymətləridir və demək olar ki, hamısı Bakıdandır: biz zaman trendlərini, əməliyyat qiymətlərini və ya digər şəhərləri ölçə bilmirik.
+(2)~Təmizləmə hədləri (sahə, qiymət, m$^2$ qiyməti) bizim öz mülahizəmizdir; biz onları ablyasiya etməmişik, baxmayaraq ki, təkrarlar silindikdən sonra cəmi 140 sətir çıxarırlar.
+(3)~Məkan yalnız koordinatlar, rayon tipi göstəricisi və məsafə vasitəsilə daxil olur; mətn, foto və ya bina yaşı məlumatı yoxdur, bu da, ehtimal ki, ev xətalarını izah edir.
+(4)~B tapşırığı medianla təyin olunur, buna görə hədd yaxınlığındakı elanlar təbiətcə qeyri-müəyyəndir və bu, yalnız elan atributlarından istənilən modelin əldə edə biləcəyi dəqiqliyi məhdudlaşdırır.
+(5)~Dəqiq nüvə müqayisəsi 15k alt nümunədən istifadə edir, $D=500$ tənzimlənməyib və vaxt ölçmələri bir maşında tək icradan gəlir.
+(6)~Natəmizliyə əsaslanan əhəmiyyətlər kəsilməz yüksək kardinallı xüsusiyyətlərə üstünlük verir və korrelyasiyalı xüsusiyyətlər arasında payı bölüşdürür.
+(7)~Random Forest-də ağac sayı (50), \texttt{min\_samples\_leaf} və xüsusiyyət alt çoxluğu tənzimlənməyib; budama reqressiyada testdə fayda vermədi; ansambl tək ağacın izah olunabilirliyini itirir (qərar yolu yalnız tək ağac üçün göstərilir).
+(8)~Modelin seçilməsində istifadə olunan 0.002 sadəlik tolerantlığı bizim seçimimizdir və əsas nəticələr təkrarlanan bölgülər əvəzinə tək bölgü və CV-dən gəlir.
+
+\section{Bonus Tədqiqatlar (Tapşırıq 8, 9, 10)}\label{sec:bonus}
+\textbf{Tapşırıq 8: Sıfırdan Ridge reqressiya baza modeli.}
+Normal tənliklər vasitəsilə qapalı formada $\hat{\mathbf{w}} = (\mathbf{X}_c^\top \mathbf{X}_c + \lambda \mathbf{I})^{-1} \mathbf{X}_c^\top \mathbf{y}_c$ həllini validasiya ilə tənzimlənmiş $\lambda^* = 0.01$ ilə tapmaq test $R^2_{\log} = 0.755$, RMSE$_{\log} = 0.312$ (149k~AZN) və MAE 64.8k~AZN verir. Ridge təlim ortası baza modelindən (RMSE 242k~AZN) əhəmiyyətli dərəcədə yaxşı olsa da, qərar ağacımız ($R^2_{\log} = 0.859$, MAE 48.2k~AZN) aydın şəkildə üstün qalır, çünki daşınmaz əmlak dəyərləri tək xətti hipertəbəqə ilə tutula bilməyən kəskin coğrafi və memarlıq hədd qarşılıqlı təsirlərindən asılıdır.
+
+\textbf{Tapşırıq 9: Sıfırdan Random Forest ansamblları.}
+NumPy ağacımız bootstrap nümunələrində, hər düyündə təsadüfi xüsusiyyət alt çoxluğu ($\lfloor\sqrt d\rfloor$ təsnifat, $\lfloor d/3\rfloor$ reqressiya) ilə böyüdülür və 50 ağac üzərində qiymətləndirilir (Şək.~\ref{fig:rf}). Ağacların sayı 1-dən 50-yə artdıqda $\log(\text{qiymət})$-in test RMSE-si 0.266-dən 0.190-ə düşür, F1 isə 0.902-dən 0.942-ə yüksəlir; tək ağacı (RMSE$_{\log}$ 0.236, F1 0.923) artıq 2--5 ağac keçir, ilk 10--20 ağac isə əsas qazancı verir (azalan gəlir). OOB qiymətləndirməsi test məlumatı olmadan eyni nəticəni verir (RMSE$_{\log}$ 0.191, F1 0.941). \emph{Metodoloji qeyd.} Layihənin ilkin versiyasında xüsusiyyət alt çoxluğu hər ağac üçün \emph{bir dəfə} seçilirdi; belə ``təsadüfi alt fəza'' forest tək ağacdan pis nəticə verirdi (10 ağacda RMSE$_{\log}$ 0.282, tək ağacda 0.236) və ağac sayı artdıqca belə pisləşirdi. Hər \emph{düyündə} seçimə keçid bu qüsuru aradan qaldırdı.
+
+\begin{figure*}[t]
+  \centering
+  \sfig{0.40\textwidth}{rf_curve_reg}{Ağac sayı: A}\hfill\sfig{0.40\textwidth}{rf_curve_cls}{Ağac sayı: B}\\[4pt]
+  \sfig{0.40\textwidth}{geo_map}{Coğrafi klasterlər}\hfill\sfig{0.40\textwidth}{geo_errors}{Klasterlərdə xəta}
+  \caption{Bonus nəticələr. (a, b)~Random Forest-də test xətası ağac sayı ilə azalır və tək ağacı (qırıq xətt) tez keçir. (c)~Koordinatlar üzrə $K$-means ($k=5$) şəhəri beş alt bazara bölür. (d)~Xəta klasterlərdə fərqlidir: az nümunəli və heterogen bölgələrdə yüksəkdir.}
+  \label{fig:rf}
+\end{figure*}
+
+\textbf{Tapşırıq 10: Coğrafi K-Means klasterləşdirmə və PCA.}
+Elan koordinatları $(\text{lat}, \text{lng})$ üzərində nəzarətsiz $K$-means ($k=5$) fərqli qiymət və xəta profilləri olan beş coğrafi qrup müəyyən edir: test çoxluğu klaster medianları müvafiq olaraq 157k, 260k, 158k, 90k və 240k~AZN, MdAPE dəyərləri isə 23.0\%, 16.3\%, 9.6\%, 12.7\% və 10.5\%-dir. PCA göstərir ki, iki əsas komponent ədədi xüsusiyyət dispersiyasının 34.8\,\%-ni izah edir.
+
+\balance
+\section{Nəticə}
+Sıfırdan yazılmış qərar ağacı scikit-learn-in dəqiqliyini təkrarlayır (F1 0.923 qarşı 0.922) və hər iki tapşırıqda Pegasos SVM-dən üstündür (F1 0.903 RBF və 0.866 xətti üçün), bunun müqabilində saf NumPy icrası ilə. Ağacın əsas zəifliyi dispersiyadır: cost-complexity budaması ağacı eyni dəqiqliklə kiçildir, lakin onu yaxşılaşdırmır, hər düyündə təsadüfi xüsusiyyət seçimi olan Random Forest isə xətanı kəskin azaldır (F1 0.942, $R^2_{\log}=0.909$, RMSE 11\,\% aşağı). Qalan xəta əsasən iki mənbədən gəlir: ağac əsaslı modellərin təlim diapazonundan kənara çıxa bilməməsi (lüks elanlar aşağı qiymətləndirilir) və median həddi ətrafındakı elanların təbii qeyri-müəyyənliyi. Diqqətli təkrarların silinməsi və sızmanın aradan qaldırılması model seçimindən daha vacib oldu; əlavə xüsusiyyətlər (rayon üzrə hədəf kodlaşdırması, nisbətlər) isə fayda vermədi. Bonus tətbiqlər (Ridge reqressiyası, Random Forest və coğrafi $K$-means) sıfırdan yazılmış kod bazasının genişlənə bilənliyini göstərir.
+
+\section*{Alətlər və Təşəkkürlər}
+\textbf{Süni intellekt köməkçisindən istifadə.} Süni intellekt köməkçisi (Claude, Anthropic) məlumat emalı xəttini, sıfırdan yazılmış ağac və SVM-i, qiymətləndirmə kodunu, testləri, eksperiment icraçısını və bu hesabatın ilk layihəsini hazırlamaq üçün istifadə olunub. Bütün bildirilən rəqəmlər və qrafiklər repozitoriya kodu (\texttt{src/run\_all.py}, \texttt{src/plots.py}) tərəfindən yaradılır; yalnız vaxt ölçmələrinin makroları və cədvəllər avtomatik yazılır.
+
+\textbf{Müəllif və layihə məsuliyyəti.} Layihənin məlumat emalı, model tətbiqi, qiymətləndirmə, vizuallaşdırma, Azərbaycan dilində report və interaktiv istifadəçi interfeysi Məhdi Tağızadə tərəfindən hazırlanmışdır. Layihə tam xətt üzrə (\texttt{src/run\_all.py}, \texttt{final\_project.ipynb} və \texttt{app.py}) nəzərdən keçirilmişdir.
+
+\textbf{Məlumat və kod.} bina.az satış verilənlər çoxluğu (Kaggle \texttt{binaaz-sale-project}) kurs tərəfindən təqdim olunub. scikit-learn~\cite{sklearn} yalnız baza modelləri və istinad testləri üçün istifadə olunur; qalan hissədə NumPy, pandas və matplotlib istifadə edilib.
+
+% =====================================================================
+\begin{thebibliography}{9}
+\bibitem{pegasos}
+S.~Shalev-Shwartz, Y.~Singer, N.~Srebro, and A.~Cotter,
+``Pegasos: primal estimated sub-gradient solver for SVM,''
+\emph{Mathematical Programming}, vol.~127, no.~1, pp.~3--30, 2011.
+\bibitem{cart}
+L.~Breiman, J.~Friedman, R.~Olshen, and C.~Stone,
+\emph{Classification and Regression Trees}. Wadsworth, 1984.
+\bibitem{rf}
+L.~Breiman, ``Random forests,'' \emph{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001.
+\bibitem{svm}
+C.~Cortes and V.~Vapnik, ``Support-vector networks,''
+\emph{Machine Learning}, vol.~20, no.~3, pp.~273--297, 1995.
+\bibitem{rff}
+A.~Rahimi and B.~Recht, ``Random features for large-scale kernel machines,''
+in \emph{Advances in Neural Information Processing Systems 20}, 2007.
+\bibitem{sklearn}
+F.~Pedregosa \emph{et al.}, ``Scikit-learn: machine learning in Python,''
+\emph{J.\ Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}

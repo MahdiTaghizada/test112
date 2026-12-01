@@ -1,0 +1,12 @@
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & RMSE$_{\log}$ & $R^2_{\log}$ & RMSE (min AZN) [95\% EA] & MAE (min AZN) & CV RMSE$_{\log}$ \\
+\midrule
+Qərar ağacı & 0.236 & 0.859 & 134 [110, 157] & 48.2 & $0.238\pm0.005$ \\
+Budanmış ağac & 0.243 & 0.851 & 139 [117, 161] & 48.1 & -- \\
+Random Forest (50 ağac) & 0.190 & 0.909 & 119 [95, 148] & 36.5 & -- \\
+sklearn ağacı & 0.237 & 0.859 & 134 [110, 156] & 48.2 & $0.238\pm0.004$ \\
+Ridge reqressiya & 0.312 & 0.755 & 149 [127, 176] & 64.8 & -- \\
+Baza: orta qiymət & 0.630 & -0.000 & 242 [220, 272] & 125.3 & -- \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,6 @@
+setting,depth,leaves,val_f1
+none (full tree),29,2656,0.9270495599814729
+max_depth=5,5,32,0.8895388076490438
+min_samples_split=200,20,309,0.9083748407274412
+min_samples_leaf=50,16,338,0.9116484538479424
+min_impurity_decrease=1e-3,9,31,0.8945428605397694

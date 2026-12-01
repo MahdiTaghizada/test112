@@ -1,0 +1,1037 @@
+{
+  "seed": 42,
+  "quick": false,
+  "cleaning_log": [
+    {
+      "step": "raw rows",
+      "before": 100775,
+      "after": 100775
+    },
+    {
+      "step": "duplicate scrapes of one listing (kept latest)",
+      "before": 100775,
+      "after": 64454
+    },
+    {
+      "step": "non-residential categories (land, garage, office, commercial)",
+      "before": 64454,
+      "after": 58452
+    },
+    {
+      "step": "area outside (15.0, 1000.0) m2 (or unparsable)",
+      "before": 58452,
+      "after": 58359
+    },
+    {
+      "step": "price outside (5000.0, 10000000.0) AZN",
+      "before": 58359,
+      "after": 58350
+    },
+    {
+      "step": "price/m2 outside (200.0, 15000.0)",
+      "before": 58350,
+      "after": 58312
+    },
+    {
+      "step": "coordinates outside Azerbaijan",
+      "before": 58312,
+      "after": 58311
+    },
+    {
+      "step": "near-duplicate re-posts",
+      "before": 58311,
+      "after": 57619
+    }
+  ],
+  "data": {
+    "rows": 57619,
+    "n_features": 25,
+    "n_train": 40337,
+    "n_val": 8641,
+    "n_test": 8641,
+    "tier_threshold_azn": 208000.0,
+    "premium_share": {
+      "train": 0.49949178173885017,
+      "val": 0.499942136326814,
+      "test": 0.4993634995949543
+    },
+    "price_median": 208000.0,
+    "price_mean": 264698.90159496,
+    "price_max": 5950000.0,
+    "missing_share": {
+      "area_m2": 0.0,
+      "rooms": 0.0033,
+      "floor": 0.1624,
+      "total_floors": 0.1624,
+      "floor_ratio": 0.1624,
+      "is_first_floor": 0.1624,
+      "is_last_floor": 0.1624,
+      "land_sot": 0.0,
+      "lat": 0.0,
+      "lng": 0.0,
+      "dist_center_km": 0.0,
+      "repaired": 0.0092,
+      "has_mortgage": 0.0,
+      "has_bill_of_sale": 0.0,
+      "is_owner": 0.005,
+      "cat_new_build": 0.0,
+      "cat_old_stock": 0.0,
+      "cat_house_villa": 0.0,
+      "loc_metro": 0.0033,
+      "loc_district": 0.0033,
+      "loc_settlement": 0.0033,
+      "loc_other": 0.0,
+      "rooms_missing": 0.0,
+      "floor_missing": 0.0,
+      "repaired_missing": 0.0
+    }
+  },
+  "tree_stopping_rules": [
+    {
+      "setting": "none (full tree)",
+      "depth": 29,
+      "leaves": 2656,
+      "val_f1": 0.9270495599814729
+    },
+    {
+      "setting": "max_depth=5",
+      "depth": 5,
+      "leaves": 32,
+      "val_f1": 0.8895388076490438
+    },
+    {
+      "setting": "min_samples_split=200",
+      "depth": 20,
+      "leaves": 309,
+      "val_f1": 0.9083748407274412
+    },
+    {
+      "setting": "min_samples_leaf=50",
+      "depth": 16,
+      "leaves": 338,
+      "val_f1": 0.9116484538479424
+    },
+    {
+      "setting": "min_impurity_decrease=1e-3",
+      "depth": 9,
+      "leaves": 31,
+      "val_f1": 0.8945428605397694
+    }
+  ],
+  "pruning": {
+    "cls_alpha": 5.623413251903491e-05,
+    "reg_alpha": 1.778279410038923e-05,
+    "cls_leaves": [
+      2656,
+      706
+    ],
+    "reg_leaves": [
+      31316,
+      834
+    ]
+  },
+  "configs": {
+    "tree_cls": {
+      "criterion": "gini",
+      "max_depth": 12,
+      "min_samples_leaf": 5
+    },
+    "tree_reg": {
+      "criterion": "mse",
+      "max_depth": 12,
+      "min_samples_leaf": 10
+    },
+    "svm_linear_lambda": 0.001,
+    "svm_rbf": {
+      "gamma": 0.02,
+      "lambda": 1e-05,
+      "n_components": 500
+    },
+    "epochs_linear": 30,
+    "epochs_rff": 100,
+    "batch": 256,
+    "svc_C_matched": 6.666666666666666,
+    "random_forest": {
+      "n_trees": 50,
+      "min_samples_leaf": 3,
+      "max_depth": null,
+      "max_features_cls": "sqrt(d)",
+      "max_features_reg": "d/3"
+    },
+    "ridge_lambda": 0.01,
+    "n_subsample": 15000
+  },
+  "svm_schedules": {
+    "pegasos 1/(lambda t)": {
+      "final_objective": 0.3282322288993966,
+      "val_f1": 0.8741258741258742
+    },
+    "invscaling 0.5/sqrt(t)": {
+      "final_objective": 0.3310731455057759,
+      "val_f1": 0.8725113517289556
+    },
+    "constant 0.01": {
+      "final_objective": 0.3362545380505877,
+      "val_f1": 0.8697371481739941
+    }
+  },
+  "svm_epochs": {
+    "1": {
+      "final_objective": 0.5454573510147398,
+      "val_f1": 0.8724365658672228
+    },
+    "5": {
+      "final_objective": 0.331311983250697,
+      "val_f1": 0.873994638069705
+    },
+    "30": {
+      "final_objective": 0.3282322288993966,
+      "val_f1": 0.8741258741258742
+    }
+  },
+  "test_taskA": {
+    "Ours: decision tree": {
+      "rmse_log": 0.23612039334084708,
+      "mae_log": 0.15863605286417484,
+      "r2_log": 0.8594151069592515,
+      "rmse_azn": 133878.20395208112,
+      "mae_azn": 48226.58295695218,
+      "r2_azn": 0.679347180941055,
+      "rmse_azn_ci_low": 110085.69268995429,
+      "rmse_azn_ci_high": 156558.39712519656,
+      "fit_s": 1.175515755000049
+    },
+    "Ours: pruned tree (CCP)": {
+      "rmse_log": 0.24288363507094538,
+      "mae_log": 0.15822852255171072,
+      "r2_log": 0.8512461664225368,
+      "rmse_azn": 138664.89622876118,
+      "mae_azn": 48109.34822062196,
+      "r2_azn": 0.656007978660098,
+      "rmse_azn_ci_low": 117066.50170898646,
+      "rmse_azn_ci_high": 161079.16300134073,
+      "fit_s": 0.0
+    },
+    "Ours: random forest (50 trees)": {
+      "rmse_log": 0.18951430344370368,
+      "mae_log": 0.11664915297895909,
+      "r2_log": 0.9094359895963143,
+      "rmse_azn": 119170.78481344954,
+      "mae_azn": 36461.21635502813,
+      "r2_azn": 0.7459291114266965,
+      "rmse_azn_ci_low": 94980.23294423737,
+      "rmse_azn_ci_high": 147508.00012302943,
+      "fit_s": 112.21501401199998
+    },
+    "sklearn DecisionTreeRegressor": {
+      "rmse_log": 0.23654154719739162,
+      "mae_log": 0.15869351468305187,
+      "r2_log": 0.8589131539359667,
+      "rmse_azn": 133715.19413061911,
+      "mae_azn": 48170.96058044047,
+      "r2_azn": 0.6801275579642183,
+      "rmse_azn_ci_low": 109938.37219411272,
+      "rmse_azn_ci_high": 156109.17414419993,
+      "fit_s": 0.22475992100004305
+    },
+    "Ours: Ridge regression": {
+      "rmse_log": 0.3119150608806203,
+      "mae_log": 0.2272739704279007,
+      "r2_log": 0.7546735641932759,
+      "rmse_azn": 149167.78633478805,
+      "mae_azn": 64788.498420853786,
+      "r2_azn": 0.6019245477592177,
+      "rmse_azn_ci_low": 126977.8288844048,
+      "rmse_azn_ci_high": 175770.45899751893,
+      "fit_s": 0.0
+    },
+    "Baseline: train-mean log price": {
+      "rmse_log": 0.6297493047615448,
+      "mae_log": 0.4886385618917859,
+      "r2_log": -1.6238422834602417e-05,
+      "rmse_azn": 241770.30845252698,
+      "mae_azn": 125273.51915098484,
+      "r2_azn": -0.045734019774281265,
+      "rmse_azn_ci_low": 219557.12897420407,
+      "rmse_azn_ci_high": 271794.76407119527,
+      "fit_s": 0.0
+    }
+  },
+  "test_taskB": {
+    "Ours: decision tree": {
+      "accuracy": 0.9229255873162828,
+      "precision": 0.9230234175747739,
+      "recall": 0.9225955967555041,
+      "f1": 0.9228094575799721,
+      "roc_auc": 0.9644966247363619,
+      "pr_auc": 0.9512831715896488,
+      "f1_ci_low": 0.9165119156362402,
+      "f1_ci_high": 0.9277482515855643,
+      "fit_s": 2.223549587999969,
+      "predict_s": 0.002360503999966568
+    },
+    "Ours: pruned tree (CCP)": {
+      "accuracy": 0.9259344983219535,
+      "precision": 0.9225109220510462,
+      "recall": 0.9297798377752028,
+      "f1": 0.9261311172668513,
+      "roc_auc": 0.9610526826127181,
+      "pr_auc": 0.9491168060339795,
+      "f1_ci_low": 0.9195377622592406,
+      "f1_ci_high": 0.9305982246285336,
+      "fit_s": 4.0890191639999784,
+      "predict_s": 0.0022067859999879147
+    },
+    "Ours: random forest (50 trees)": {
+      "accuracy": 0.9419048721212823,
+      "precision": 0.9426514975621082,
+      "recall": 0.9409038238702202,
+      "f1": 0.9417768499188124,
+      "roc_auc": 0.9873997746788531,
+      "pr_auc": 0.9872726674209317,
+      "f1_ci_low": 0.9365400324376436,
+      "f1_ci_high": 0.9467248442966806,
+      "fit_s": 44.665625569999975,
+      "predict_s": 0.14276941200000692
+    },
+    "sklearn DecisionTreeClassifier": {
+      "accuracy": 0.9224626779307951,
+      "precision": 0.9221681723419041,
+      "recall": 0.9225955967555041,
+      "f1": 0.9223818350324374,
+      "roc_auc": 0.9641930090444529,
+      "pr_auc": 0.9504338529035642,
+      "f1_ci_low": 0.9161217338216529,
+      "f1_ci_high": 0.9275382364142963,
+      "fit_s": 0.25968665199997076,
+      "predict_s": 0.0013972600000329294
+    },
+    "Ours: Pegasos linear SVM": {
+      "accuracy": 0.8652933688230529,
+      "precision": 0.8602789846787102,
+      "recall": 0.8718424101969873,
+      "f1": 0.8660220994475138,
+      "roc_auc": 0.9422825096468629,
+      "pr_auc": 0.9428242966217053,
+      "f1_ci_low": 0.8585027979250442,
+      "f1_ci_high": 0.8741849149355847,
+      "fit_s": 0.24333322199998975,
+      "predict_s": 0.0002732770000193341
+    },
+    "sklearn SGDClassifier (hinge, averaged)": {
+      "accuracy": 0.8652933688230529,
+      "precision": 0.8606088349736782,
+      "recall": 0.8713789107763615,
+      "f1": 0.8659603869184709,
+      "roc_auc": 0.9423301881586934,
+      "pr_auc": 0.9428636695190409,
+      "f1_ci_low": 0.8582552440842467,
+      "f1_ci_high": 0.8737416154178695,
+      "fit_s": 0.20598260799999935,
+      "predict_s": 0.0017575539999938883
+    },
+    "sklearn SGDClassifier (hinge, no averaging)": {
+      "accuracy": 0.8654090961694249,
+      "precision": 0.8606407322654462,
+      "recall": 0.8716106604866743,
+      "f1": 0.866090961427749,
+      "roc_auc": 0.9416069212056342,
+      "pr_auc": 0.9412177920028759,
+      "f1_ci_low": 0.8586520780352763,
+      "f1_ci_high": 0.8735490860134677,
+      "fit_s": 0.16384713799999417,
+      "predict_s": 0.001361422999991646
+    },
+    "Ours: Pegasos + RFF (RBF) SVM": {
+      "accuracy": 0.9019789376229603,
+      "precision": 0.8926630434782609,
+      "recall": 0.9135573580533024,
+      "f1": 0.9029893482991639,
+      "roc_auc": 0.9694319935671509,
+      "pr_auc": 0.9701920736626832,
+      "f1_ci_low": 0.8968959310677005,
+      "f1_ci_high": 0.9094760647291856,
+      "fit_s": 6.892693249999979,
+      "predict_s": 0.1292444950000231
+    },
+    "Ours: RFF SVM (n=15000 subsample)": {
+      "accuracy": 0.8958453882652471,
+      "precision": 0.8853531934100655,
+      "recall": 0.9091541135573581,
+      "f1": 0.8970958152298194,
+      "roc_auc": 0.9666852291434636,
+      "pr_auc": 0.9674749710980356,
+      "f1_ci_low": 0.8906396787856935,
+      "f1_ci_high": 0.9036611860564087,
+      "fit_s": 2.1690483430000427,
+      "predict_s": 0.12350029199996015
+    },
+    "sklearn SVC-RBF (n=15000 subsample)": {
+      "accuracy": 0.9031362110866797,
+      "precision": 0.8923736462093863,
+      "recall": 0.9165701042873696,
+      "f1": 0.9043100491597118,
+      "roc_auc": 0.9709025274432692,
+      "pr_auc": 0.97196255671195,
+      "f1_ci_low": 0.8983459432158961,
+      "f1_ci_high": 0.9108268038739197,
+      "fit_s": 2.8253156479999575,
+      "predict_s": 1.7455056910000053
+    },
+    "Baseline: always 'standard'": {
+      "accuracy": 0.5006365004050457,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc": 0.4993634995949543,
+      "fit_s": 0.0,
+      "predict_s": 0.0
+    }
+  },
+  "agreement_by_depth": [
+    {
+      "max_depth": 3,
+      "cls_pred_agree": 1.0,
+      "cls_leaves_ours": 8,
+      "cls_leaves_sk": 8,
+      "reg_pred_agree": 1.0,
+      "reg_leaves_ours": 8,
+      "reg_leaves_sk": 8
+    },
+    {
+      "max_depth": 6,
+      "cls_pred_agree": 1.0,
+      "cls_leaves_ours": 63,
+      "cls_leaves_sk": 63,
+      "reg_pred_agree": 0.999884272653628,
+      "reg_leaves_ours": 64,
+      "reg_leaves_sk": 64
+    },
+    {
+      "max_depth": 10,
+      "cls_pred_agree": 0.9960652702233538,
+      "cls_leaves_ours": 540,
+      "cls_leaves_sk": 540,
+      "reg_pred_agree": 0.9671334336303669,
+      "reg_leaves_ours": 818,
+      "reg_leaves_sk": 823
+    },
+    {
+      "max_depth": -1,
+      "cls_pred_agree": 0.9798634417312811,
+      "cls_leaves_ours": 2656,
+      "cls_leaves_sk": 2658,
+      "reg_pred_agree": 0.6400879527832427,
+      "reg_leaves_ours": 31316,
+      "reg_leaves_sk": 32972
+    }
+  ],
+  "agreement": {
+    "cls_pred_agreement": 0.9986112718435366,
+    "cls_depth": [
+      12,
+      12
+    ],
+    "cls_leaves": [
+      877,
+      875
+    ],
+    "cls_top3_nodes_matched": [
+      7,
+      7
+    ],
+    "reg_pred_max_abs_diff_log": 1.17623677707671,
+    "reg_pred_agreement_1e-6": 0.9753500752227752,
+    "reg_depth": [
+      12,
+      12
+    ],
+    "reg_leaves": [
+      1021,
+      1020
+    ],
+    "reg_top3_nodes_matched": [
+      7,
+      7
+    ],
+    "svm_lin_vs_sgd_pred_agreement": 0.9986112718435366,
+    "svm_rbf_sub_vs_svc_pred_agreement": 0.9707209813678972
+  },
+  "random_forest": {
+    "n_trees": [
+      1,
+      2,
+      5,
+      10,
+      20,
+      30,
+      50
+    ],
+    "test_rmse_log": [
+      0.26625586870444207,
+      0.23459458438506312,
+      0.2071892310611885,
+      0.19727637197775053,
+      0.19306428803246845,
+      0.1910909666008268,
+      0.18951430344370368
+    ],
+    "test_f1": [
+      0.9017089115724279,
+      0.918429686616133,
+      0.9315953397162302,
+      0.9378244318837237,
+      0.940426518312471,
+      0.9411082773011824,
+      0.9417768499188124
+    ],
+    "test_auc": [
+      0.9306387474158514,
+      0.9623970827179323,
+      0.9784716251247543,
+      0.9840305646046514,
+      0.9864588740692646,
+      0.9870217751513525,
+      0.9873997746788531
+    ],
+    "oob_rmse_log": 0.19052041661860786,
+    "oob_r2_log": 0.9095537259185231,
+    "oob_f1": 0.941196938065414,
+    "oob_coverage": [
+      1.0,
+      1.0
+    ],
+    "leaves_per_tree": [
+      10522.1,
+      2205.6
+    ]
+  },
+  "importance": {
+    "tree_cls": {
+      "area_m2": 0.5923,
+      "rooms": 0.0038,
+      "floor": 0.0097,
+      "total_floors": 0.0157,
+      "floor_ratio": 0.0169,
+      "is_first_floor": 0.0,
+      "is_last_floor": 0.0,
+      "land_sot": 0.0268,
+      "lat": 0.0791,
+      "lng": 0.0612,
+      "dist_center_km": 0.1473,
+      "repaired": 0.0113,
+      "has_mortgage": 0.0016,
+      "has_bill_of_sale": 0.0083,
+      "is_owner": 0.0006,
+      "cat_new_build": 0.0234,
+      "cat_old_stock": 0.0,
+      "cat_house_villa": 0.0,
+      "loc_metro": 0.0013,
+      "loc_district": 0.0005,
+      "loc_settlement": 0.0001,
+      "loc_other": 0.0,
+      "rooms_missing": 0.0,
+      "floor_missing": 0.0,
+      "repaired_missing": 0.0
+    },
+    "tree_reg": {
+      "area_m2": 0.6074,
+      "rooms": 0.0048,
+      "floor": 0.0017,
+      "total_floors": 0.0052,
+      "floor_ratio": 0.003,
+      "is_first_floor": 0.0004,
+      "is_last_floor": 0.0002,
+      "land_sot": 0.0536,
+      "lat": 0.0646,
+      "lng": 0.047,
+      "dist_center_km": 0.1845,
+      "repaired": 0.0057,
+      "has_mortgage": 0.0004,
+      "has_bill_of_sale": 0.0084,
+      "is_owner": 0.0002,
+      "cat_new_build": 0.0115,
+      "cat_old_stock": 0.0,
+      "cat_house_villa": 0.0,
+      "loc_metro": 0.0009,
+      "loc_district": 0.0,
+      "loc_settlement": 0.0005,
+      "loc_other": 0.0,
+      "rooms_missing": 0.0,
+      "floor_missing": 0.0,
+      "repaired_missing": 0.0
+    },
+    "pruned_cls": {
+      "area_m2": 0.5801,
+      "rooms": 0.0048,
+      "floor": 0.0131,
+      "total_floors": 0.0165,
+      "floor_ratio": 0.0202,
+      "is_first_floor": 0.0,
+      "is_last_floor": 0.0,
+      "land_sot": 0.0273,
+      "lat": 0.0831,
+      "lng": 0.0614,
+      "dist_center_km": 0.1448,
+      "repaired": 0.0131,
+      "has_mortgage": 0.0015,
+      "has_bill_of_sale": 0.0081,
+      "is_owner": 0.001,
+      "cat_new_build": 0.0228,
+      "cat_old_stock": 0.0,
+      "cat_house_villa": 0.0,
+      "loc_metro": 0.0014,
+      "loc_district": 0.0004,
+      "loc_settlement": 0.0002,
+      "loc_other": 0.0,
+      "rooms_missing": 0.0,
+      "floor_missing": 0.0,
+      "repaired_missing": 0.0002
+    },
+    "pruned_reg": {
+      "area_m2": 0.5971,
+      "rooms": 0.0061,
+      "floor": 0.0021,
+      "total_floors": 0.0065,
+      "floor_ratio": 0.0033,
+      "is_first_floor": 0.0003,
+      "is_last_floor": 0.0002,
+      "land_sot": 0.0556,
+      "lat": 0.0687,
+      "lng": 0.0496,
+      "dist_center_km": 0.1814,
+      "repaired": 0.0065,
+      "has_mortgage": 0.0008,
+      "has_bill_of_sale": 0.0082,
+      "is_owner": 0.0006,
+      "cat_new_build": 0.0113,
+      "cat_old_stock": 0.0002,
+      "cat_house_villa": 0.0,
+      "loc_metro": 0.0004,
+      "loc_district": 0.0003,
+      "loc_settlement": 0.0007,
+      "loc_other": 0.0,
+      "rooms_missing": 0.0,
+      "floor_missing": 0.0,
+      "repaired_missing": 0.0001
+    },
+    "rf_cls": {
+      "area_m2": 0.3608,
+      "rooms": 0.1128,
+      "floor": 0.0237,
+      "total_floors": 0.0415,
+      "floor_ratio": 0.0251,
+      "is_first_floor": 0.0012,
+      "is_last_floor": 0.0029,
+      "land_sot": 0.0324,
+      "lat": 0.0826,
+      "lng": 0.0867,
+      "dist_center_km": 0.1171,
+      "repaired": 0.0079,
+      "has_mortgage": 0.0037,
+      "has_bill_of_sale": 0.009,
+      "is_owner": 0.0034,
+      "cat_new_build": 0.0312,
+      "cat_old_stock": 0.0264,
+      "cat_house_villa": 0.0041,
+      "loc_metro": 0.0046,
+      "loc_district": 0.0024,
+      "loc_settlement": 0.015,
+      "loc_other": 0.0003,
+      "rooms_missing": 0.0004,
+      "floor_missing": 0.0044,
+      "repaired_missing": 0.0002
+    },
+    "rf_reg": {
+      "area_m2": 0.4224,
+      "rooms": 0.1071,
+      "floor": 0.0077,
+      "total_floors": 0.0223,
+      "floor_ratio": 0.0086,
+      "is_first_floor": 0.0005,
+      "is_last_floor": 0.0015,
+      "land_sot": 0.0565,
+      "lat": 0.0799,
+      "lng": 0.0742,
+      "dist_center_km": 0.1202,
+      "repaired": 0.006,
+      "has_mortgage": 0.0022,
+      "has_bill_of_sale": 0.0106,
+      "is_owner": 0.0031,
+      "cat_new_build": 0.0196,
+      "cat_old_stock": 0.0132,
+      "cat_house_villa": 0.0178,
+      "loc_metro": 0.0028,
+      "loc_district": 0.0011,
+      "loc_settlement": 0.0068,
+      "loc_other": 0.0003,
+      "rooms_missing": 0.0005,
+      "floor_missing": 0.0149,
+      "repaired_missing": 0.0003
+    },
+    "svm_weights": {
+      "area_m2": 2.5291,
+      "rooms": -0.215,
+      "floor": -0.3025,
+      "total_floors": 0.2075,
+      "floor_ratio": 0.2616,
+      "is_first_floor": -0.11,
+      "is_last_floor": -0.2001,
+      "land_sot": 0.4645,
+      "lat": -0.1842,
+      "lng": 0.2858,
+      "dist_center_km": -0.6673,
+      "repaired": 0.1499,
+      "has_mortgage": -0.0761,
+      "has_bill_of_sale": 0.0547,
+      "is_owner": -0.0798,
+      "cat_new_build": 0.3341,
+      "cat_old_stock": -0.0027,
+      "cat_house_villa": -0.4341,
+      "loc_metro": 0.0653,
+      "loc_district": 0.0644,
+      "loc_settlement": -0.1193,
+      "loc_other": -0.1082,
+      "rooms_missing": 0.069,
+      "floor_missing": -0.4341,
+      "repaired_missing": 0.0235
+    },
+    "svm_bias": 0.02333550612655138,
+    "svm_linear_margin": 0.7053502260976471,
+    "svm_linear_w_norm": 2.8354708427117234,
+    "svm_linear_n_support": 13246,
+    "svm_rbf_margin": 0.031181506895106712,
+    "svm_rbf_n_support": 8503
+  },
+  "confusion": {
+    "tree_cls": [
+      [
+        3994,
+        332
+      ],
+      [
+        334,
+        3981
+      ]
+    ],
+    "tree_pruned": [
+      [
+        3989,
+        337
+      ],
+      [
+        303,
+        4012
+      ]
+    ],
+    "rf": [
+      [
+        4079,
+        247
+      ],
+      [
+        255,
+        4060
+      ]
+    ],
+    "sk_tree_cls": [
+      [
+        3990,
+        336
+      ],
+      [
+        334,
+        3981
+      ]
+    ],
+    "svm_lin": [
+      [
+        3715,
+        611
+      ],
+      [
+        553,
+        3762
+      ]
+    ],
+    "sk_sgd": [
+      [
+        3717,
+        609
+      ],
+      [
+        555,
+        3760
+      ]
+    ],
+    "sk_sgd_plain": [
+      [
+        3717,
+        609
+      ],
+      [
+        554,
+        3761
+      ]
+    ],
+    "svm_rbf": [
+      [
+        3852,
+        474
+      ],
+      [
+        373,
+        3942
+      ]
+    ],
+    "svm_rbf_sub": [
+      [
+        3818,
+        508
+      ],
+      [
+        392,
+        3923
+      ]
+    ],
+    "sk_svc_sub": [
+      [
+        3849,
+        477
+      ],
+      [
+        360,
+        3955
+      ]
+    ]
+  },
+  "cv_taskA": {
+    "Ours: decision tree": {
+      "rmse_log": [
+        0.23769968961734303,
+        0.004575414720818463
+      ],
+      "r2_log": [
+        0.8587303506058668,
+        0.005885983336680931
+      ],
+      "rmse_azn": [
+        123466.17774386774,
+        6338.013816508387
+      ],
+      "mae_azn": [
+        48229.07430182916,
+        1119.8637993503291
+      ]
+    },
+    "sklearn DecisionTreeRegressor": {
+      "rmse_log": [
+        0.23764230105836068,
+        0.0042220803026446685
+      ],
+      "r2_log": [
+        0.8588037277432734,
+        0.005525926676043454
+      ],
+      "rmse_azn": [
+        123575.94652560118,
+        6287.097886120522
+      ],
+      "mae_azn": [
+        48238.014370901445,
+        1111.3281230051616
+      ]
+    }
+  },
+  "cv_taskB": {
+    "Ours: decision tree": {
+      "accuracy": [
+        0.918943429836124,
+        0.002933919782884222
+      ],
+      "f1": [
+        0.9191025553033951,
+        0.002274057756988882
+      ],
+      "roc_auc": [
+        0.9599473697175824,
+        0.0016454933842610106
+      ]
+    },
+    "sklearn DecisionTreeClassifier": {
+      "accuracy": [
+        0.919004677242183,
+        0.002840779448113146
+      ],
+      "f1": [
+        0.9191913905449518,
+        0.0021816265227449345
+      ],
+      "roc_auc": [
+        0.9602997722238105,
+        0.0019145484638312701
+      ]
+    },
+    "Ours: Pegasos linear SVM": {
+      "accuracy": [
+        0.871187048271177,
+        0.0016697488205084658
+      ],
+      "f1": [
+        0.871124647486868,
+        0.0014981551180192516
+      ],
+      "roc_auc": [
+        0.9428972974781642,
+        0.0014680249042489752
+      ]
+    },
+    "sklearn SGDClassifier (hinge, averaged)": {
+      "accuracy": [
+        0.8712483394338854,
+        0.0012886961182794012
+      ],
+      "f1": [
+        0.8711373833089171,
+        0.0008249583947023535
+      ],
+      "roc_auc": [
+        0.9428841730363505,
+        0.0014937523758463609
+      ]
+    },
+    "Ours: Pegasos + RFF (RBF) SVM": {
+      "accuracy": [
+        0.9039364665431876,
+        0.001480350160812641
+      ],
+      "f1": [
+        0.9039257293383967,
+        0.0021365658347511436
+      ],
+      "roc_auc": [
+        0.9693132565351593,
+        0.001715249875014724
+      ]
+    }
+  },
+  "errors_A": {
+    "luxury_top1pct": {
+      "n": 87,
+      "mean_signed_pct_err": -0.31077055390369107,
+      "mdape": 0.35862624230997014
+    },
+    "sparse_vs_dense_locations": {
+      "sparse_lt30_n": 100,
+      "sparse_mdape": 0.3037739365488971,
+      "dense_ge300_n": 7354,
+      "dense_mdape": 0.10254530214964908
+    },
+    "median_ape_overall": 0.10759494603388083
+  },
+  "errors_B": {
+    "tree_cls": {
+      "error_rate": 0.07707441268371716,
+      "error_rate_within_10pct_of_threshold": 0.3203592814371258,
+      "share_of_errors_within_10pct_of_threshold": 0.481981981981982,
+      "error_by_category": {
+        "house_villa": 0.1035,
+        "new_build": 0.0702,
+        "old_stock": 0.077
+      }
+    },
+    "tree_pruned": {
+      "error_rate": 0.07406550167804653,
+      "error_rate_within_10pct_of_threshold": 0.3003992015968064,
+      "share_of_errors_within_10pct_of_threshold": 0.4703125,
+      "error_by_category": {
+        "house_villa": 0.1014,
+        "new_build": 0.0667,
+        "old_stock": 0.0748
+      }
+    },
+    "rf": {
+      "error_rate": 0.05809512787871774,
+      "error_rate_within_10pct_of_threshold": 0.24550898203592814,
+      "share_of_errors_within_10pct_of_threshold": 0.4900398406374502,
+      "error_by_category": {
+        "house_villa": 0.083,
+        "new_build": 0.052,
+        "old_stock": 0.0568
+      }
+    },
+    "svm_lin": {
+      "error_rate": 0.13470663117694712,
+      "error_rate_within_10pct_of_threshold": 0.4720558882235529,
+      "share_of_errors_within_10pct_of_threshold": 0.4063573883161512,
+      "error_by_category": {
+        "house_villa": 0.1823,
+        "new_build": 0.1274,
+        "old_stock": 0.1195
+      }
+    },
+    "svm_rbf": {
+      "error_rate": 0.0980210623770397,
+      "error_rate_within_10pct_of_threshold": 0.4341317365269461,
+      "share_of_errors_within_10pct_of_threshold": 0.51357733175915,
+      "error_by_category": {
+        "house_villa": 0.1021,
+        "new_build": 0.1004,
+        "old_stock": 0.0879
+      }
+    },
+    "near_threshold_share_of_test": 0.11595880106469159
+  },
+  "bonus_problem_8_ridge": {
+    "best_lambda": 0.01,
+    "test_metrics": {
+      "rmse_log": 0.3119150608806203,
+      "mae_log": 0.2272739704279007,
+      "r2_log": 0.7546735641932759,
+      "rmse_azn": 149167.78633478805,
+      "mae_azn": 64788.498420853786,
+      "r2_azn": 0.6019245477592177,
+      "rmse_azn_ci_low": 126977.8288844048,
+      "rmse_azn_ci_high": 175770.45899751893,
+      "fit_s": 0.0
+    }
+  },
+  "bonus_problem_10_geo": {
+    "0": {
+      "listings": 188,
+      "median_price": 157000.0,
+      "mdape": 0.23031620125542396,
+      "misclassified_pct": 13.297872340425531
+    },
+    "1": {
+      "listings": 638,
+      "median_price": 260000.0,
+      "mdape": 0.16324217388102072,
+      "misclassified_pct": 7.6802507836990594
+    },
+    "2": {
+      "listings": 2009,
+      "median_price": 158000.0,
+      "mdape": 0.09646128429576012,
+      "misclassified_pct": 7.914385266301642
+    },
+    "3": {
+      "listings": 431,
+      "median_price": 90000.0,
+      "mdape": 0.12711307610127512,
+      "misclassified_pct": 7.424593967517401
+    },
+    "4": {
+      "listings": 5375,
+      "median_price": 240000.0,
+      "mdape": 0.10501730961082106,
+      "misclassified_pct": 7.460465116279069
+    }
+  },
+  "bonus_problem_10_pca_var": [
+    0.22243227870781157,
+    0.12555270736698243
+  ],
+  "runtime_minutes": 8.3
+}
